@@ -565,14 +565,14 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
     }
 
-    // Rock-cut garden tomb & rolled circular stone on the background right hill with winding footpath
-    vec2 bgTomb = floor(vec2(grid.x * 0.915, midHillH(grid.x * 0.915 + mx * 6.0, grid.y) - 1.5));
-    // Winding dusty footpath descending gently from the tomb doorway along the background hillside
-    if (pix.y < bgTomb.y + 1.0 && pix.y > bgTomb.y - 26.0 && pix.x > grid.x * 0.72 && pix.x < bgTomb.x + 12.0) {
-        float pk = clamp((bgTomb.y - pix.y) / 26.0, 0.0, 1.0);
-        float pCenter = bgTomb.x - pk * 34.0 + sin(pk * 5.2) * 5.5;
+    // Rock-cut garden tomb & rolled circular stone nestled halfway down the background right hill
+    vec2 bgTomb = floor(vec2(grid.x * 0.915, midHillH(grid.x * 0.915 + mx * 6.0, grid.y) - 12.0));
+    // Winding dusty footpath descending gently from the tomb doorway along the lower hillside
+    if (pix.y < bgTomb.y + 1.0 && pix.y > bgTomb.y - 20.0 && pix.x > grid.x * 0.72 && pix.x < bgTomb.x + 12.0) {
+        float pk = clamp((bgTomb.y - pix.y) / 20.0, 0.0, 1.0);
+        float pCenter = bgTomb.x - pk * 28.0 + sin(pk * 5.0) * 4.5;
         float pd = abs(pix.x - pCenter);
-        float pHalfW = mix(1.4, 2.8, pk);
+        float pHalfW = mix(1.3, 2.5, pk);
         if (pd < pHalfW && pix.y < midHillH(pix.x + mx * 6.0, grid.y)) {
             col = mix(col, vec3(0.32, 0.21, 0.19), smoothstep(pHalfW, 0.4, pd) * 0.65);
         }
