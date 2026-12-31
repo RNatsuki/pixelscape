@@ -1,6 +1,22 @@
 {
-  "activeId": "the-miraculous-catch",
+  "activeId": "road-to-emmaus",
   "shaders": [
+    {
+      "id": "wedding-at-cana",
+      "name": "Las Bodas de Caná",
+      "description": "Patio nocturno en Caná de Galilea bajo pérgola de vid, uvas y guirnaldas de faroles: las seis tinajas de piedra con vino rubí resplandeciente, Jesús y María, sirvientes, mesa nupcial con los novios, fuente, candelabros y músicos.",
+      "file": "library/wedding-at-cana.frag",
+      "thumbnail": "thumbnails/wedding-at-cana.png",
+      "fps": 24,
+      "speed": 0.80,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "sacred",
+        "night"
+      ]
+    },
     {
       "id": "road-to-emmaus",
       "name": "Camino a Emaús",
@@ -8,7 +24,7 @@
       "file": "library/road-to-emmaus.frag",
       "thumbnail": "thumbnails/road-to-emmaus.png",
       "fps": 24,
-      "speed": 0.80,
+      "speed": 0.8,
       "mouse": true,
       "favorite": false,
       "tags": [
