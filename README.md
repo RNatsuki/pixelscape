@@ -6,7 +6,7 @@
 
 ## Características
 
-- **20 paisajes y escenas pixel-art incluidos**, compilados y verificados en OpenGL ES 3.0 sin raymarching 3D pesado (ideales para laptops e iGPUs).
+- **21 paisajes y escenas pixel-art incluidos**, compilados y verificados en OpenGL ES 3.0 sin raymarching 3D pesado (ideales para laptops e iGPUs).
 - **Interfaz retro pixel-art en GTK4 + Libadwaita** con tipografía **GohuFont**, estética de monitor CRT, buscador en vivo (`Ctrl+F`) sin distinción de acentos, filtros por categoría (`TODOS`, `★ FAV`, `PAISAJES`, `ESPACIO`, `CUSTOM`) y botón de fondo aleatorio (`🎲 AZAR`).
 - **Editor GLSL integrado** con compilación y generación de miniaturas offline en 1 clic (`render_shader`).
 - **Aplicación directa en KDE Plasma 6** sobre el plugin *Shader Wallpaper* (`online.knowmad.shaderwallpaper`).
@@ -14,10 +14,11 @@
 
 ---
 
-## Galería incluida (20 shaders)
+## Galería incluida (21 shaders)
 
 | Paisaje | Vista previa |
 |---|---|
+| **Monte Gólgota (La Crucifixión)** — Eclipse crepuscular, tres cruces, rayos de luz, Jerusalén amurallada, brasero, María y Juan y paloma blanca | ![](thumbnails/golgotha-crucifixion.png) |
 | **Faro en el Mar bajo Luna Llena** — Nubes en 2 capas, pescador, gato, velero, ferry, ballena y *easter egg* | ![](thumbnails/moonlit-lighthouse-sea.png) |
 | **Tormenta Eléctrica sobre Montañas** — Cumulonimbus, rayos ramificados, tren en viaducto, cascada y chalet | ![](thumbnails/mountain-lightning-storm.png) |
 | **Isla Flotante en las Nubes (Ghibli)** — Mar de nubes doradas, árbol gigante, cristal cian, dirigibles y biplano rojo | ![](thumbnails/floating-sky-island-ghibli.png) |

@@ -1,6 +1,22 @@
 {
-  "activeId": "sakura-shrine-pond",
+  "activeId": "moonlit-lighthouse-sea",
   "shaders": [
+    {
+      "id": "golgotha-crucifixion",
+      "name": "Monte Gólgota (La Crucifixión)",
+      "description": "Eclipse crepuscular sobre el Calvario con las tres cruces, rayos de luz, Jerusalén amurallada a lo lejos con lámparas encendidas, soldados romanos, brasero, María y Juan, polvo dorado y una paloma blanca.",
+      "file": "library/golgotha-crucifixion.frag",
+      "thumbnail": "thumbnails/golgotha-crucifixion.png",
+      "fps": 24,
+      "speed": 0.7,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "sacred",
+        "calvary"
+      ]
+    },
     {
       "id": "sakura-shrine-pond",
       "name": "Santuario Japonés (Sakura)",
@@ -9,7 +25,7 @@
       "thumbnail": "thumbnails/sakura-shrine-pond.png",
       "fps": 24,
       "speed": 0.8,
-      "mouse": true,
+      "mouse": false,
       "favorite": false,
       "tags": [
         "pixelart",
