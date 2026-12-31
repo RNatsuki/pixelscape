@@ -1,6 +1,22 @@
 {
-  "activeId": "the-empty-tomb",
+  "activeId": "the-transfiguration",
   "shaders": [
+    {
+      "id": "the-miraculous-catch",
+      "name": "La Pesca Milagrosa (Mar de Galilea)",
+      "description": "Amanecer rosa y dorado en el Mar de Galilea: barca inclinada con 4 discípulos halando la red rebosante de peces plateados, Pedro vadeando hacia la orilla, Jesús esperando junto a las brasas con pescado y pan, muelle, palmera y garzas.",
+      "file": "library/the-miraculous-catch.frag",
+      "thumbnail": "thumbnails/the-miraculous-catch.png",
+      "fps": 24,
+      "speed": 0.80,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "sacred",
+        "sea"
+      ]
+    },
     {
       "id": "the-transfiguration",
       "name": "La Transfiguración (Monte Tabor)",
@@ -8,7 +24,7 @@
       "file": "library/the-transfiguration.frag",
       "thumbnail": "thumbnails/the-transfiguration.png",
       "fps": 24,
-      "speed": 0.80,
+      "speed": 0.8,
       "mouse": true,
       "favorite": false,
       "tags": [
