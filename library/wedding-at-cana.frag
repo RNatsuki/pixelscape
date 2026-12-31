@@ -520,19 +520,28 @@ vec3 renderBanquetTableAndGuests(vec2 pix, vec2 grid, float floorTopY, vec3 col)
         col = canC;
     }
 
-    for (int g = 0; g < 5; ++g) {
+    for (int g = 0; g < 8; ++g) {
         float fg = float(g);
-        float gx = mix(tx0 + 12.0, tx1 - 12.0, fg / 4.0);
-        vec2 gp = pix - floor(vec2(gx, ty1 - 2.0));
-        bool isBrideOrGroom = (g == 1 || g == 2);
-        vec3 gCol = g == 1 ? vec3(0.92, 0.86, 0.74)
-            : (g == 2 ? vec3(0.68, 0.24, 0.28)
-            : (mod(fg, 2.0) < 0.5 ? vec3(0.32, 0.42, 0.56) : vec3(0.48, 0.36, 0.24)));
-        if (gp.y >= 0.0 && gp.y <= 14.0 && abs(gp.x) <= 5.0) {
+        float gx = mix(tx0 + 10.0, tx1 - 10.0, fg / 7.0);
+        float nod = sin(iTime * 2.2 + fg * 1.4) * 0.35;
+        vec2 gp = pix - floor(vec2(gx, ty1 - 2.0 + nod));
+        bool isBrideOrGroom = (g == 2 || g == 3);
+        vec3 gCol = g == 2 ? vec3(0.92, 0.86, 0.74)
+            : (g == 3 ? vec3(0.68, 0.24, 0.28)
+            : (mod(fg, 3.0) < 1.0 ? vec3(0.32, 0.42, 0.56)
+            : (mod(fg, 3.0) < 2.0 ? vec3(0.48, 0.36, 0.24) : vec3(0.28, 0.44, 0.34))));
+        if (gp.y >= 0.0 && gp.y <= 14.0 && abs(gp.x) <= 4.4) {
             col = gCol;
         }
-        if (length(gp - vec2(0.0, 17.0)) < 2.8) {
+        if (length(gp - vec2(0.0, 17.0)) < 2.6) {
             col = vec3(0.86, 0.70, 0.56);
+        }
+        // Animated raised goblet toasting on alternating guests
+        if (!isBrideOrGroom && mod(fg, 2.0) < 0.5) {
+            float toast = max(0.0, sin(iTime * 1.8 + fg * 1.7)) * 2.2;
+            vec2 cupP = gp - vec2(3.8, 12.5 + toast);
+            if (sdSegment(gp, vec2(2.5, 11.0), vec2(3.8, 12.5 + toast)) < 0.9) col = gCol;
+            if (abs(cupP.x) < 1.0 && abs(cupP.y) < 1.2) col = vec3(1.12, 0.88, 0.34);
         }
         // Festive wedding floral wreath on the bride & groom
         if (isBrideOrGroom && abs(gp.y - 19.2) < 0.8 && abs(gp.x) < 2.8) {
@@ -709,6 +718,67 @@ vec3 renderCourtyardBenchesShrubsAndGuests(vec2 pix, vec2 grid, float floorTopY,
         vec3(0.48, 0.30, 0.44), vec3(0.76, 0.68, 0.56),
         true, false, false, col
     );
+
+    // Lively Galilean Circle Dance in the center-midground courtyard!
+    vec2 danceC = floor(vec2(grid.x * 0.38, 86.0));
+    // Woven circular dance rug on the flagstones
+    if (sdEllipse(pix - danceC, vec2(28.0, 10.0)) < 0.0) {
+        vec3 dRug = vec3(0.38, 0.14, 0.18);
+        if (sdEllipse(pix - danceC, vec2(25.0, 8.2)) > 0.0) dRug = vec3(0.76, 0.58, 0.24);
+        col = mix(col, dRug, 0.82);
+    }
+    for (int d = 0; d < 5; ++d) {
+        float fd = float(d);
+        float ang = fd * (2.0 * PI / 5.0) + iTime * 0.48;
+        float hop = abs(sin(iTime * 4.2 + fd * 1.3)) * 1.6;
+        vec2 dPos = floor(danceC + vec2(cos(ang) * 20.0, sin(ang) * 5.5 + hop));
+        vec3 tun = mod(fd, 3.0) < 1.0 ? vec3(0.72, 0.28, 0.26)
+                 : (mod(fd, 3.0) < 2.0 ? vec3(0.26, 0.44, 0.58) : vec3(0.74, 0.56, 0.24));
+        vec3 man = mod(fd, 2.0) < 0.5 ? vec3(0.86, 0.78, 0.64) : vec3(0.46, 0.24, 0.38);
+        col = renderFigure(
+            pix, dPos, cos(ang) > 0.0 ? -1.0 : 1.0,
+            tun, man, mod(fd, 2.0) < 0.5, false, false, col
+        );
+    }
+
+    // Two glowing courtyard fire-braziers on stone tripods flanking the dance & banquet
+    for (int br = 0; br < 2; ++br) {
+        vec2 brPos = floor(vec2(grid.x * (br == 0 ? 0.28 : 0.66), 92.0));
+        vec2 brp = pix - brPos;
+        float bFlk = 0.86 + 0.14 * sin(iTime * 7.6 + float(br) * 2.1);
+        if (abs(brp.x) <= 3.5 && brp.y >= 0.0 && brp.y <= 6.5) {
+            col = brp.y > 4.2 ? vec3(0.32, 0.26, 0.22) : vec3(0.20, 0.16, 0.16);
+        }
+        col += vec3(1.24, 0.68, 0.20) * exp(-length(brp - vec2(0.0, 8.0)) / 18.0) * 0.30 * bFlk;
+        float dFl = length((brp - vec2(sin(iTime * 5.0 + float(br)) * 0.4, 8.2)) * vec2(1.2, 0.75));
+        if (dFl < 2.6) {
+            col = mix(vec3(1.24, 0.58, 0.14), vec3(1.38, 1.22, 0.56), smoothstep(2.6, 0.2, dFl)) * bFlk;
+        }
+    }
+
+    // Extra guests seated on wooden stools in front of the banquet table & a 3rd flute musician
+    for (int fg = 0; fg < 3; ++fg) {
+        float ffg = float(fg);
+        vec2 fgPos = floor(vec2(grid.x * (0.58 + ffg * 0.11), 24.0 + mod(ffg, 2.0) * 2.0));
+        col = renderFigure(
+            pix, fgPos, 1.0,
+            fg == 1 ? vec3(0.34, 0.46, 0.36) : vec3(0.54, 0.34, 0.24),
+            vec3(0.76, 0.66, 0.48),
+            fg == 0, fg == 2, false, col
+        );
+    }
+
+    // Two joyful children running/playing near the courtyard fountain
+    for (int ch = 0; ch < 2; ++ch) {
+        float fch = float(ch);
+        float cx = grid.x * (0.43 + fch * 0.08) + sin(iTime * 2.4 + fch * 2.5) * 6.0;
+        float cy = floorTopY - 30.0 + abs(sin(iTime * 4.5 + fch)) * 1.5;
+        vec2 chp = pix - floor(vec2(cx, cy));
+        if (abs(chp.x) <= 2.2 && chp.y >= 0.0 && chp.y <= 7.0) {
+            col = ch == 0 ? vec3(0.72, 0.46, 0.24) : vec3(0.34, 0.52, 0.58);
+        }
+        if (length(chp - vec2(0.0, 8.6)) < 1.6) col = vec3(0.86, 0.70, 0.56);
+    }
 
     // Carved stone courtyard bench on the lower-right foreground
     vec2 benPos = floor(vec2(grid.x * 0.72, 12.0));
