@@ -330,23 +330,23 @@ vec3 renderSixStoneJars(vec2 pix, vec2 grid, vec3 col) {
         vec2 jp = pix - floor(vec2(jx, jy));
 
         // Subtle ruby-gold miracle aura rising from each jar's rim
-        float rimAura = exp(-length(jp - vec2(0.0, 15.5)) / 10.0);
+        float rimAura = exp(-length(jp - vec2(0.0, 18.5)) / 11.0);
         float pulse = 0.85 + 0.15 * sin(iTime * 1.8 + fj * 1.1);
         col += vec3(0.92, 0.22, 0.32) * rimAura * 0.18 * pulse;
 
-        if (jp.y >= 0.0 && jp.y <= 15.5) {
-            float t = jp.y / 15.5;
+        if (jp.y >= 0.0 && jp.y <= 18.5) {
+            float t = jp.y / 18.5;
             float jW = t < 0.78
-                ? 2.6 + 3.8 * sin(clamp(t / 0.78, 0.0, 1.0) * PI)
-                : mix(3.0, 3.6, (t - 0.78) / 0.22);
+                ? 3.0 + 4.4 * sin(clamp(t / 0.78, 0.0, 1.0) * PI)
+                : mix(3.4, 4.1, (t - 0.78) / 0.22);
             if (abs(jp.x) <= jW) {
                 float shade = smoothstep(jW, -jW, jp.x);
                 float stoneN = (vnoise(pix * 0.45) - 0.5) * 0.06;
                 vec3 jarCol = mix(vec3(0.32, 0.28, 0.26), vec3(0.62, 0.56, 0.50), shade) + vec3(stoneN);
                 // Chiseled decorative band around the jar shoulder
-                if (abs(jp.y - 10.5) < 0.7) jarCol *= 0.78;
+                if (abs(jp.y - 12.5) < 0.75) jarCol *= 0.78;
                 // Rim lip & glowing ruby wine visible at the top opening
-                if (jp.y > 14.0) {
+                if (jp.y > 16.8) {
                     jarCol = abs(jp.x) < jW - 0.9
                         ? vec3(0.86, 0.14, 0.24) * pulse
                         : vec3(0.68, 0.60, 0.54);
@@ -507,13 +507,15 @@ vec3 renderBanquetTableAndGuests(vec2 pix, vec2 grid, float floorTopY, vec3 col)
     float ty1 = 56.0;
 
     // Seated Bride, Groom & Wedding Guests behind the banquet table
-    // Festive crimson-gold wedding canopy drape behind the Bride & Groom
+    // Festive crimson-gold draped wedding canopy behind the Bride & Groom
     float canX0 = mix(tx0 + 8.0, tx1 - 8.0, 0.16);
     float canX1 = mix(tx0 + 8.0, tx1 - 8.0, 0.58);
-    if (pix.x >= canX0 && pix.x <= canX1 && pix.y >= ty1 && pix.y <= ty1 + 26.0) {
-        vec3 canC = mix(vec3(0.44, 0.14, 0.18), vec3(0.62, 0.22, 0.24), smoothstep(ty1, ty1 + 26.0, pix.y));
-        if (abs(pix.x - canX0) < 1.2 || abs(pix.x - canX1) < 1.2 || pix.y > ty1 + 24.0) {
-            canC = vec3(0.76, 0.58, 0.24);
+    float canScallop = sin(clamp((pix.x - canX0) / max(1.0, canX1 - canX0), 0.0, 1.0) * PI * 4.0) * 1.8;
+    if (pix.x >= canX0 && pix.x <= canX1 && pix.y >= ty1 && pix.y <= ty1 + 25.0 + canScallop) {
+        float fold = 0.88 + 0.12 * sin(pix.x * 0.55);
+        vec3 canC = mix(vec3(0.42, 0.12, 0.16), vec3(0.62, 0.20, 0.24), smoothstep(ty1, ty1 + 25.0, pix.y)) * fold;
+        if (abs(pix.x - canX0) < 1.3 || abs(pix.x - canX1) < 1.3 || pix.y > ty1 + 23.2 + canScallop) {
+            canC = vec3(0.78, 0.60, 0.24);
         }
         col = canC;
     }
@@ -691,6 +693,20 @@ vec3 renderCourtyardBenchesShrubsAndGuests(vec2 pix, vec2 grid, float floorTopY,
     col = renderFigure(
         pix, g2Pos, -1.0,
         vec3(0.52, 0.28, 0.32), vec3(0.74, 0.66, 0.54),
+        true, false, false, col
+    );
+
+    // Additional joyful guests conversing in the center-left courtyard
+    vec2 g3Pos = floor(vec2(grid.x * 0.16, 62.0));
+    col = renderFigure(
+        pix, g3Pos, 1.0,
+        vec3(0.28, 0.44, 0.34), vec3(0.66, 0.54, 0.32),
+        false, true, false, col
+    );
+    vec2 g4Pos = floor(vec2(grid.x * 0.23, 64.0));
+    col = renderFigure(
+        pix, g4Pos, -1.0,
+        vec3(0.48, 0.30, 0.44), vec3(0.76, 0.68, 0.56),
         true, false, false, col
     );
 
