@@ -231,39 +231,67 @@ float getShorelineX(float y, vec2 grid, float horizonY) {
 vec3 renderSeaOfGalilee(vec2 pix, vec2 grid, float horizonY, vec2 sunP, vec2 boatC, vec2 netC, vec3 col) {
     if (pix.y >= horizonY) return col;
 
-    float depth = clamp((horizonY - pix.y) / horizonY, 0.0, 1.0);
-    vec3 waterFar  = vec3(0.42, 0.50, 0.66);
-    vec3 waterNear = vec3(0.14, 0.28, 0.38);
-    vec3 wCol = mix(waterFar, waterNear, pow(depth, 0.72));
+    float depth = clamp((horizonY - pix.y) / max(1.0, horizonY), 0.0, 1.0);
+    vec3 waterFar  = vec3(0.36, 0.46, 0.64);
+    vec3 waterNear = vec3(0.08, 0.19, 0.32);
+    vec3 wCol = mix(waterFar, waterNear, pow(depth, 0.82));
 
-    // Gentle pixel-art horizontal wave bands
-    float waveBand = sin(pix.y * (0.55 - depth * 0.25) + sin(pix.x * 0.06 + iTime * 0.9) * 1.6 - iTime * 1.4);
-    if (waveBand > 0.55) {
-        wCol += vec3(0.06, 0.09, 0.11) * (1.0 - depth * 0.4);
+    // Perspective-foreshortened horizontal swells (lighthouse sea style)
+    float pz = 1.0 / (depth + 0.11);
+    float swell = fbm(vec2(pix.x * (0.018 + (1.0 - depth) * 0.018) - iTime * 0.035, pz * 1.15 + iTime * 0.14));
+    wCol *= (1.0 - smoothstep(0.46, 0.16, swell) * 0.22);
+
+    // Crisp 1-pixel horizontal broken wave dashes (16-bit pixel-art sea texture)
+    float rowScaleX = mix(0.24, 0.075, depth);
+    float rowDrift = (mod(pix.y, 2.0) < 0.5 ? 1.0 : -0.7) * iTime * (0.28 + depth * 0.35);
+    float dashNoise = vnoise(vec2(pix.x * rowScaleX + rowDrift, pix.y * 0.92 + sin(pix.x * 0.04 + iTime * 0.3) * 0.6));
+    float rowBeat = sin(pix.y * mix(2.2, 0.78, depth) + iTime * 1.05 + swell * 4.5);
+    float dashMask = smoothstep(0.62, 0.78, dashNoise) * smoothstep(0.32, 0.82, rowBeat);
+    float waveCrest = clamp(dashMask * 0.85 + smoothstep(0.68, 0.90, swell) * 0.22, 0.0, 1.0);
+    wCol += vec3(0.06, 0.12, 0.20) * waveCrest * (0.45 + 0.55 * (1.0 - depth * 0.28));
+
+    // Organic per-scanline horizontal shimmer offset (zero straight vertical lines)
+    float rowShift = (vnoise(vec2(pix.y * 0.48, iTime * 0.55)) - 0.5) * (6.0 + depth * 22.0)
+                   + (swell - 0.5) * (5.0 + depth * 14.0);
+    float rowWidthVar = 0.62 + 0.76 * vnoise(vec2(pix.y * 0.55 + 7.1, iTime * 0.65));
+
+    // Delicate aqua-gold dawn glints riding foreground wave dashes
+    if (depth > 0.24 && dashMask > 0.45) {
+        float bioH = hash12(vec2(floor(pix.x * 0.5 + iTime * 0.3), pix.y));
+        if (bioH > 0.978) {
+            float bTw = 0.5 + 0.5 * sin(iTime * 2.5 + bioH * 90.0);
+            wCol += vec3(0.42, 0.84, 0.94) * bTw * 0.48 * depth;
+        }
     }
 
-    // Blazing rose-gold sunrise reflection path shimmering across the lake
-    float sunSpan = mix(8.0, 36.0, depth);
-    float dSunX = abs(pix.x - (sunP.x + sin(pix.y * 0.28 + iTime * 1.8) * 3.5));
-    if (dSunX < sunSpan) {
-        float shimmer = step(0.25, fract(sin(pix.y * 0.75 + iTime * 2.1) * 0.5 + 0.5));
-        float kSun = smoothstep(sunSpan, 0.0, dSunX);
-        wCol = mix(wCol, vec3(1.20, 0.88, 0.52), kSun * (0.45 + 0.35 * shimmer) * (1.0 - depth * 0.35));
-    }
+    // Crisp sparkling horizontal pixel-art sunrise reflection path (jagged scanline ribbons!)
+    float sunXDist = abs(pix.x - sunP.x + rowShift * 0.55);
+    float colWidth = (8.5 + depth * 22.0) * rowWidthVar;
+    float sunEnv = exp(-pow(sunXDist / max(3.5, colWidth), 2.0));
+    float goldStroke = smoothstep(0.35, 0.72, dashNoise * 0.65 + (0.5 + 0.5 * rowBeat) * 0.55);
+    float goldCore = smoothstep(0.38, 0.78, sunEnv * (0.55 + 0.75 * goldStroke));
+    wCol += vec3(0.72, 0.42, 0.24) * exp(-pow(sunXDist / (18.0 + depth * 34.0), 2.0)) * 0.22;
+    wCol += vec3(1.06, 0.76, 0.42) * sunEnv * goldStroke * 0.54;
+    wCol += vec3(1.22, 1.06, 0.68) * goldCore * 0.58;
 
     // Concentric gentle ripples around the heavy bulging fish net
     float netD = length((pix - netC) * vec2(0.55, 1.55));
     float netRip = sin(netD * 1.3 - iTime * 2.8) * exp(-netD / 18.0);
-    if (netRip > 0.28) {
+    if (netRip > 0.30) {
         wCol = mix(wCol, vec3(0.74, 0.86, 0.92), 0.38);
     }
 
     // Subtle soft ripples around the boat hull
     float boatD = length((pix - (boatC + vec2(0.0, -4.0))) * vec2(0.28, 1.6));
     float boatRip = sin(boatD * 1.4 - iTime * 2.0) * exp(-boatD / 16.0);
-    if (boatRip > 0.35) {
+    if (boatRip > 0.36) {
         wCol = mix(wCol, vec3(0.62, 0.76, 0.84), 0.28);
     }
+
+    // Warm stern-lantern reflection dancing on horizontal ripples below the boat
+    float lanReflX = abs(pix.x - (boatC.x - 28.0) + rowShift * 0.25);
+    float lanRefl = exp(-pow(lanReflX / (3.8 * rowWidthVar), 2.0)) * exp(-abs(pix.y - (boatC.y - 12.0)) / 14.0);
+    wCol += vec3(1.12, 0.70, 0.24) * lanRefl * (0.28 + 0.72 * goldStroke) * 0.55;
 
     // Soft morning mist hovering just above the far water near the horizon
     float mistBand = exp(-abs(pix.y - (horizonY - 4.0)) / 7.5);
@@ -287,10 +315,15 @@ vec3 renderSeaOfGalilee(vec2 pix, vec2 grid, float horizonY, vec2 sunP, vec2 boa
         }
     }
 
+    // Floating seabird resting calmly on a foreground-left wave crest
+    vec2 duckP = pix - floor(vec2(grid.x * 0.14, 34.0 + sin(iTime * 1.8) * 0.8));
+    if (sdEllipse(duckP, vec2(2.2, 1.0)) < 0.0) wCol = vec3(0.86, 0.82, 0.76);
+    if (length(duckP - vec2(1.8, 1.1)) < 0.8) wCol = vec3(0.86, 0.82, 0.76);
+
     // Crisp morning sun sparkles glinting across the lake ripples
     vec2 spCell = floor(pix * vec2(0.35, 0.65));
     float spR = hash12(spCell + vec2(floor(iTime * 2.5), 3.7));
-    if (spR > 0.992 && dSunX < sunSpan * 1.4 && length(fract(pix * vec2(0.35, 0.65)) - 0.5) < 0.25) {
+    if (spR > 0.992 && sunXDist < colWidth * 1.5 && length(fract(pix * vec2(0.35, 0.65)) - 0.5) < 0.25) {
         wCol += vec3(1.18, 1.02, 0.68) * 0.75;
     }
 
@@ -886,30 +919,53 @@ vec3 renderFishingBoatAndMiraculousCatch(vec2 pix, vec2 boatC, vec2 netC, vec3 c
     return col;
 }
 
-vec3 renderPeterWading(vec2 pix, vec2 peterPos, vec3 col) {
-    // Peter wading eagerly through the shallow water toward Jesus on the beach
-    vec2 p = pix - peterPos;
-    if (p.y < -1.0 || p.y > 26.0 || abs(p.x) > 10.0) return col;
+vec3 renderPeterSwimming(vec2 pix, vec2 peterPos, vec3 col) {
+    // Peter swimming horizontally through the water toward Jesus on the beach!
+    float bob = sin(iTime * 3.2) * 0.5;
+    vec2 p = pix - (peterPos + vec2(0.0, bob));
+    if (abs(p.x) > 22.0 || p.y < -6.0 || p.y > 10.0) return col;
 
-    // Splash ring around Peter's waist/knees in the water
-    if (p.y >= -1.0 && p.y <= 1.5 && abs(p.x) <= 6.5) {
-        col = mix(col, vec3(0.84, 0.90, 0.90), 0.65);
+    // V-shaped swimming wake & foam ripples trailing behind Peter to the left
+    if (p.x < 4.0 && p.x > -20.0) {
+        float wakeY = abs(p.y) - (-p.x * 0.22 + 1.2);
+        if (abs(wakeY) < 0.75) {
+            col = mix(col, vec3(0.76, 0.86, 0.92), 0.52 * smoothstep(-20.0, 2.0, p.x));
+        }
     }
 
-    // Tunic & tucked cloak
-    if (p.y >= 1.0 && p.y <= 16.0 && abs(p.x) <= mix(4.6, 3.4, p.y / 16.0)) {
-        col = p.y > 8.0 ? vec3(0.46, 0.30, 0.22) : vec3(0.32, 0.36, 0.44);
+    // Kicking splash droplets behind Peter's feet (left side)
+    for (int k = 0; k < 5; ++k) {
+        float fk = float(k);
+        float life = mod(iTime * 1.1 + fk * 0.23, 1.0);
+        vec2 kp = vec2(-9.5 - life * 5.0, sin(life * PI) * 2.8 + (fk - 2.0) * 0.4);
+        if (length(p - kp) < 0.72) {
+            col = mix(col, vec3(0.90, 0.96, 1.00), sin(life * PI) * 0.75);
+        }
     }
-    // Forward reaching arm
-    if (sdSegment(p, vec2(2.0, 14.0), vec2(7.0, 13.0)) < 1.1) {
+
+    // Horizontal swimming torso & wet tunic just at the waterline
+    if (sdEllipse(p - vec2(-2.0, 0.8), vec2(6.5, 2.1)) < 0.0) {
+        col = p.x < -4.0 ? vec3(0.28, 0.34, 0.42) : vec3(0.46, 0.30, 0.22);
+    }
+
+    // Animated forward-reaching swimming arm stroking through the water
+    float stroke = sin(iTime * 4.2);
+    vec2 handP = vec2(7.5 + stroke * 2.5, 1.5 + max(0.0, -stroke) * 2.0);
+    if (sdSegment(p, vec2(2.5, 1.8), handP) < 1.0) {
         col = vec3(0.84, 0.68, 0.56);
     }
-    // Head & beard
-    if (length(p - vec2(1.0, 19.5)) < 2.6) {
+
+    // Head & wet beard raised forward facing the shore
+    if (length(p - vec2(5.2, 3.2)) < 2.3) {
         col = vec3(0.84, 0.68, 0.56);
     }
-    if (length(p - vec2(0.2, 20.4)) < 2.7 && p.x < 1.0) {
-        col = vec3(0.36, 0.32, 0.30);
+    if (length(p - vec2(4.4, 3.8)) < 2.4 && p.x < 5.0) {
+        col = vec3(0.32, 0.28, 0.26);
+    }
+
+    // Crisp white foam collar right where Peter's chest & arm break the surface
+    if (abs(p.y) < 0.85 && p.x > -7.0 && p.x < 9.0 && vnoise(pix * 0.7 + iTime) > 0.45) {
+        col = mix(col, vec3(0.86, 0.92, 0.94), 0.65);
     }
 
     return col;
@@ -977,10 +1033,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     col = renderSeaOfGalilee(pix, grid, horizonY, sunP, boatC, netC, col);
     col = renderGalileanShore(pix, grid, horizonY, col);
 
-    // 3) FISHING BOAT, DISCIPLES, OVERFLOWING NET & PETER WADING
+    // 3) FISHING BOAT, DISCIPLES, OVERFLOWING NET & PETER SWIMMING
     col = renderFishingBoatAndMiraculousCatch(pix, boatC, netC, col);
-    vec2 peterPos = floor(vec2(grid.x * 0.51, horizonY - 40.0));
-    col = renderPeterWading(pix, peterPos, col);
+    vec2 peterPos = floor(vec2(grid.x * 0.51, horizonY - 38.0));
+    col = renderPeterSwimming(pix, peterPos, col);
 
     // 4) JESUS ON SHORE, CHARCOAL CAMPFIRE, ROASTING FISH & BREAD, BASKETS & REEDS
     col = renderCoastalPierAndSkiff(pix, grid, horizonY, col);
