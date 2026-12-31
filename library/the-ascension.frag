@@ -154,6 +154,440 @@ vec3 acesSoft(vec3 x) {
     return (x * (2.20 * x + 0.04)) / (x * (2.10 * x + 0.62) + 0.14);
 }
 
+vec3 renderForegroundOlivetDetails(vec2 pix, vec2 grid, vec3 col) {
+    // Stone olive-press millstone & woven harvest baskets nestled under the right olive tree
+    vec2 prC = floor(vec2(grid.x * 0.94, mountOlivesH(grid, grid.x * 0.94) - 18.0));
+    vec2 prp = pix - prC;
+    if (length(prp * vec2(0.85, 1.25)) < 4.5) {
+        col = mix(vec3(0.24, 0.20, 0.20), vec3(0.56, 0.48, 0.40), smoothstep(-3.0, 3.0, prp.y));
+        if (length(prp) < 1.3) col = vec3(0.14, 0.12, 0.13);
+    }
+    for (int bk = 0; bk < 2; ++bk) {
+        vec2 bp = pix - (prC + vec2(-9.0 - float(bk) * 5.0, -2.0));
+        if (bp.y >= 0.0 && bp.y <= 3.8 && abs(bp.x) <= 2.2 + bp.y * 0.2) {
+            col = vec3(0.58, 0.42, 0.22);
+        }
+        if (bp.y > 3.2 && bp.y <= 4.4 && abs(bp.x) < 2.2) col = vec3(0.22, 0.34, 0.16);
+    }
+
+    // Wayside limestone spring & water trough beside the footpath bend (left-center)
+    vec2 trC = floor(vec2(grid.x * 0.36, mountOlivesH(grid, grid.x * 0.36) - 18.0));
+    vec2 tp = pix - trC;
+    if (abs(tp.x) <= 6.0 && tp.y >= 0.0 && tp.y <= 4.2) {
+        col = tp.y > 2.8 ? vec3(0.54, 0.46, 0.38) : vec3(0.26, 0.22, 0.20);
+    }
+    if (abs(tp.x) <= 4.2 && abs(tp.y - 3.6) < 0.8) {
+        col = vec3(0.32, 0.48, 0.62) * (0.85 + 0.15 * sin(pix.x * 0.5 + iTime * 2.4));
+    }
+    // Clay water pitcher resting beside the trough
+    vec2 jp = tp - vec2(7.5, 0.0);
+    if (jp.y >= 0.0 && jp.y <= 3.8 && abs(jp.x) <= 1.4) col = vec3(0.64, 0.36, 0.22);
+
+    // Rustic stone-and-timber shepherd's arbor / rest shelter on the lower-right slope
+    vec2 arbC = floor(vec2(grid.x * 0.76, 20.0));
+    vec2 ap = pix - arbC;
+    if ((abs(ap.x + 6.5) < 0.9 || abs(ap.x - 6.5) < 0.9) && ap.y >= 0.0 && ap.y <= 9.0) {
+        col = vec3(0.24, 0.15, 0.10);
+    }
+    if (ap.y >= 8.5 && ap.y <= 12.0 && abs(ap.x) <= 8.5 - (ap.y - 8.5) * 0.6) {
+        col = vec3(0.42, 0.32, 0.18);
+    }
+    // Small low stone wall & warm resting oil lamp under the arbor
+    if (abs(ap.x) <= 5.5 && ap.y >= 0.0 && ap.y <= 2.5) col = vec3(0.28, 0.24, 0.22);
+    float flk = 0.86 + 0.14 * sin(iTime * 7.2);
+    col += vec3(1.18, 0.74, 0.24) * exp(-length(ap - vec2(0.0, 3.2)) / 10.0) * 0.20 * flk;
+    if (length(ap - vec2(0.0, 3.2)) < 1.1) col = vec3(1.32, 1.06, 0.46) * flk;
+
+    // Pair of grazing white sheep on the lower-left grassy slope
+    for (int sh = 0; sh < 2; ++sh) {
+        float fsh = float(sh);
+        vec2 shp = pix - floor(vec2(grid.x * (0.09 + fsh * 0.045), 18.0 - fsh * 4.0));
+        if (length(shp * vec2(0.65, 1.15)) < 2.2) col = vec3(0.92, 0.88, 0.78);
+        if (length(shp - vec2(2.2, 0.4)) < 0.8) col = vec3(0.22, 0.18, 0.16);
+    }
+
+    // Lush foreground rosemary, lavender & wild olive shrubs breaking up the bottom dark grass
+    for (int sb = 0; sb < 7; ++sb) {
+        float fsb = float(sb);
+        vec2 sPos = floor(vec2(grid.x * (0.06 + fsb * 0.14), 6.0 + mod(fsb * 5.0, 12.0)));
+        vec2 sp = pix - sPos;
+        if (length(sp * vec2(0.55, 1.15)) < 4.5) {
+            float tex = vnoise(pix * 0.45);
+            vec3 shC = mix(vec3(0.08, 0.18, 0.11), vec3(0.20, 0.32, 0.16), tex);
+            if (sp.y > 0.5 && hash12(floor(pix * 0.5)) > 0.82) shC = vec3(0.66, 0.54, 0.86);
+            col = shC;
+        }
+    }
+
+    // Scattered foreground limestone rocks & mossy stone steps along the lower path
+    for (int r = 0; r < 5; ++r) {
+        float fr = float(r);
+        vec2 rp = pix - floor(vec2(grid.x * (0.44 + fr * 0.11), 8.0 + mod(fr * 7.0, 14.0)));
+        if (length(rp * vec2(0.65, 1.25)) < 3.2) {
+            col = mix(vec3(0.16, 0.15, 0.17), vec3(0.38, 0.34, 0.30), smoothstep(-2.0, 2.5, rp.y));
+        }
+    }
+
+    // Subtle warm golden-hour tree shadow cast across the right grass beneath the olive tree
+    vec2 shP = pix - floor(vec2(grid.x * 0.87, mountOlivesH(grid, grid.x * 0.87) - 9.0));
+    if (length(shP * vec2(0.45, 1.45)) < 9.5) col *= 0.82;
+
+    return col;
+}
+
+vec3 renderExtraBirdsAndSkyGlow(vec2 pix, vec2 grid, vec2 gloryPos, vec3 col) {
+    // Distant swallows gliding gracefully across the golden Kidron Valley mist
+    for (int sw = 0; sw < 4; ++sw) {
+        float fsw = float(sw);
+        float bx = mod(grid.x * (0.10 + fsw * 0.18) + iTime * (5.2 + fsw * 0.8), grid.x + 40.0) - 20.0;
+        float by = grid.y * (0.35 + 0.04 * sin(fsw * 2.1)) + sin(iTime * 2.4 + fsw) * 2.5;
+        vec2 bp = pix - floor(vec2(bx, by));
+        float fl = sin(iTime * 7.2 + fsw * 1.7) > 0.0 ? 0.6 : -0.3;
+        if (abs(bp.x) <= 1.8 && abs(bp.y - abs(bp.x) * fl) < 0.62) col = vec3(0.34, 0.34, 0.42);
+    }
+
+    // Soft golden sparkles around the two white-robed angels on the Mount of Olives terrace
+    for (int sp = 0; sp < 6; ++sp) {
+        float fsp = float(sp);
+        float sx = grid.x * (sp < 3 ? 0.46 : 0.66) + sin(iTime * 1.6 + fsp * 2.1) * 4.0;
+        float sy = mountOlivesH(grid, sx) + 5.0 + mod(iTime * 5.0 + fsp * 4.0, 12.0);
+        if (length(pix - floor(vec2(sx, sy))) < 0.68) {
+            col += vec3(1.24, 1.12, 0.68) * 0.68;
+        }
+    }
+
+    // Subtle warm sunlit rim-glow on the tops of the distant Bethany cypresses
+    for (int c = 0; c < 6; ++c) {
+        float cx = grid.x * (0.07 + float(c) * 0.068);
+        float cy = midValleyH(cx, grid.y) + 12.0;
+        if (length(pix - floor(vec2(cx, cy))) < 1.5) col += vec3(0.18, 0.16, 0.08);
+    }
+
+    return col;
+}
+
+vec3 renderOlivetTerraceAndCaravan(vec2 pix, vec2 grid, float mx, vec3 col) {
+    // Low terraced dry-stone retaining wall on the right-foreground slope below the arbor
+    float rWallY = 14.0 + sin(pix.x * 0.05) * 2.0;
+    if (pix.x >= grid.x * 0.62 && pix.x <= grid.x * 0.96 && abs(pix.y - rWallY) <= 2.2) {
+        float bX = mod(pix.x + floor(pix.y / 2.0) * 3.5, 6.5);
+        float mortar = (bX < 0.9 || mod(pix.y, 2.0) < 0.6) ? 0.78 : 1.0;
+        col = (pix.y > rWallY + 0.8 ? vec3(0.46, 0.40, 0.32) : vec3(0.24, 0.20, 0.19)) * mortar;
+    }
+
+    // Small wooden pilgrim bench & resting travel pack on the lower-left path verge
+    vec2 pkC = floor(vec2(grid.x * 0.20, 12.0));
+    vec2 pkp = pix - pkC;
+    if (abs(pkp.x) <= 3.2 && pkp.y >= 0.0 && pkp.y <= 3.5) {
+        col = vec3(0.42, 0.28, 0.18);
+    }
+    if (length(pkp - vec2(5.0, 1.5)) < 1.6) {
+        col = vec3(0.56, 0.40, 0.22);
+    }
+
+    // Distant tiny pilgrim silhouettes walking up the Kidron Valley road toward Bethany
+    for (int p = 0; p < 3; ++p) {
+        float fp = float(p);
+        float px = grid.x * (0.28 + fp * 0.025) + sin(iTime * 0.4 + fp) * 0.8;
+        float py = midValleyH(px + mx * 6.0, grid.y) - 10.5;
+        vec2 pp = pix - floor(vec2(px, py));
+        if (abs(pp.x) <= 0.8 && pp.y >= 0.0 && pp.y <= 3.0) {
+            col = p == 1 ? vec3(0.58, 0.28, 0.24) : vec3(0.32, 0.36, 0.48);
+        }
+    }
+
+    // Extra young olive saplings along the mid-right terraced slope
+    for (int s = 0; s < 3; ++s) {
+        float fs = float(s);
+        float sx = grid.x * (0.71 + fs * 0.055);
+        float sy = mountOlivesH(grid, sx) - 4.0;
+        vec2 sp = pix - floor(vec2(sx, sy));
+        if (abs(sp.x) < 0.7 && sp.y >= 0.0 && sp.y <= 5.0) col = vec3(0.22, 0.14, 0.10);
+        if (length(sp - vec2(0.0, 6.2)) < 3.2) {
+            col = mix(vec3(0.16, 0.28, 0.15), vec3(0.36, 0.48, 0.24), vnoise(pix * 0.5));
+        }
+    }
+
+    // Subtle morning dew glints across the foreground grassy hillside
+    for (int d = 0; d < 12; ++d) {
+        float fd = float(d);
+        float dx = grid.x * (0.08 + fd * 0.075);
+        float dy = 5.0 + mod(fd * 11.0, 24.0);
+        if (length(pix - floor(vec2(dx, dy))) < 0.72) {
+            float glint = 0.55 + 0.45 * sin(iTime * 2.4 + fd * 2.1);
+            col += vec3(1.12, 1.06, 0.78) * glint * 0.48;
+        }
+    }
+
+    return col;
+}
+
+vec3 renderExtraCypressAndSkyDetails(vec2 pix, vec2 grid, float mx, vec2 gloryPos, vec3 col) {
+    // Tall slender cypress standing quietly near the far-right horizon behind the olive tree
+    float cyX = floor(grid.x * 0.96);
+    float cyY = mountOlivesH(grid, cyX) - 2.0;
+    if (drawCypress(pix, vec2(cyX, cyY), 26.0, iTime) > 0.5) {
+        col = vec3(0.11, 0.21, 0.14);
+    }
+
+    // Small flock of distant white doves circling high above the Bethany cottages
+    for (int d = 0; d < 3; ++d) {
+        float fd = float(d);
+        float bx = mod(grid.x * 0.22 + iTime * (3.2 + fd * 0.5) + fd * 12.0, 48.0) + grid.x * 0.12;
+        float by = grid.y * 0.46 + fd * 5.0 + sin(iTime * 2.0 + fd) * 2.0;
+        vec2 bp = pix - floor(vec2(bx, by));
+        float fl = sin(iTime * 6.4 + fd * 1.8) > 0.0 ? 0.6 : -0.3;
+        if (abs(bp.x) <= 1.6 && abs(bp.y - abs(bp.x) * fl) < 0.6) col = vec3(1.14, 1.08, 0.94);
+    }
+
+    // Soft golden light pool beneath Jesus's ascending shadow / on the terrace grass
+    float tGlow = exp(-length((pix - vec2(grid.x * 0.56, mountOlivesH(grid, grid.x * 0.56))) * vec2(0.35, 1.45)) / 18.0);
+    col += vec3(1.06, 0.92, 0.48) * tGlow * 0.12;
+
+    // Subtle stepping-stone slabs along the lower-left dusty footpath
+    for (int st = 0; st < 5; ++st) {
+        float fst = float(st);
+        float sy = 6.0 + fst * 8.0;
+        float sx = grid.x * (0.14 + 0.40 * pow(sy / max(1.0, mountOlivesH(grid, grid.x * 0.25)), 0.88)) + sin(sy * 0.11) * 7.0;
+        if (length((pix - floor(vec2(sx, sy))) * vec2(0.55, 1.35)) < 1.8) {
+            col = mix(col, vec3(0.62, 0.54, 0.44), 0.65);
+        }
+    }
+
+    return col;
+}
+
+vec3 renderOlivetCairnAndHerbs(vec2 pix, vec2 grid, float mx, vec3 col) {
+    // Stacked limestone pilgrim cairn & wooden trail-cross marker near the right path bend
+    vec2 crBase = floor(vec2(grid.x * 0.48, 28.0));
+    for (int c = 0; c < 4; ++c) {
+        float fc = float(c);
+        vec2 cp = pix - (crBase + vec2(0.0, fc * 1.8));
+        if (length(cp * vec2(0.45, 1.35)) < 1.6 - fc * 0.25) {
+            col = mix(vec3(0.24, 0.20, 0.20), vec3(0.52, 0.44, 0.36), smoothstep(-2.0, 2.0, cp.y));
+        }
+    }
+
+    // Small resting shepherd's water gourd & woven mat under the left olive tree
+    vec2 matC = floor(vec2(grid.x * 0.12, 22.0));
+    vec2 mp = pix - matC;
+    if (abs(mp.x) <= 4.5 && abs(mp.y) <= 1.5) {
+        col = mod(floor(mp.x), 2.0) < 0.8 ? vec3(0.64, 0.48, 0.28) : vec3(0.48, 0.34, 0.20);
+    }
+    if (length(mp - vec2(5.5, 0.5)) < 1.4) col = vec3(0.52, 0.36, 0.20);
+
+    // Rich crimson poppy & golden marigold patches in the bottom-right foreground grass
+    for (int f = 0; f < 16; ++f) {
+        float ff = float(f);
+        float fx = grid.x * (0.48 + ff * 0.031);
+        float fy = 3.0 + mod(ff * 7.0, 18.0);
+        float sw = sin(iTime * 2.0 + ff * 1.4) * 0.6;
+        if (pix.y >= fy && pix.y <= fy + 3.2 && abs(pix.x - (fx + sw)) < 0.55) {
+            col = vec3(0.14, 0.26, 0.13);
+        }
+        if (length(pix - floor(vec2(fx + sw, fy + 3.5))) < 1.05) {
+            col = mod(ff, 3.0) < 1.0 ? vec3(0.94, 0.26, 0.24)
+                : (mod(ff, 3.0) < 2.0 ? vec3(1.02, 0.86, 0.30) : vec3(1.06, 1.00, 0.88));
+        }
+    }
+
+    // Subtle mossy crevices & dark limestone outcrops along the bottom-center slope
+    for (int m = 0; m < 4; ++m) {
+        float fm = float(m);
+        vec2 mPos = floor(vec2(grid.x * (0.28 + fm * 0.16), 3.0 + mod(fm * 3.0, 5.0)));
+        if (length((pix - mPos) * vec2(0.45, 1.35)) < 2.8) {
+            col = mix(vec3(0.14, 0.13, 0.15), vec3(0.32, 0.28, 0.26), smoothstep(-2.0, 2.0, pix.y - mPos.y));
+        }
+    }
+
+    // Distant stone aqueduct arches faintly visible in the Kidron Valley below Jerusalem
+    float aqX0 = floor(grid.x * 0.04);
+    float aqX1 = floor(grid.x * 0.14);
+    float aqY  = midValleyH(grid.x * 0.09 + mx * 6.0, grid.y) - 4.0;
+    if (pix.x >= aqX0 && pix.x <= aqX1 && pix.y >= aqY && pix.y <= aqY + 4.5) {
+        if (!(pix.y < aqY + 2.8 && abs(fract((pix.x - aqX0) * 0.2) - 0.5) < 0.25)) {
+            col = vec3(0.48, 0.44, 0.46);
+        }
+    }
+
+    // Soft golden-hour mist wisps drifting gently through the far-right olive grove
+    float rMist = exp(-length((pix - vec2(grid.x * 0.90, mountOlivesH(grid, grid.x * 0.90) + 6.0)) * vec2(0.45, 1.3)) / 20.0);
+    float rmN = fbm3(vec2(pix.x * 0.04 - iTime * 0.06, pix.y * 0.08));
+    col = mix(col, vec3(1.08, 0.92, 0.64), rMist * smoothstep(0.42, 0.82, rmN) * 0.18);
+
+    // Extra twinkling golden motes rising slowly around the ascending Christ
+    for (int gm = 0; gm < 8; ++gm) {
+        float fgm = float(gm);
+        float life = mod(iTime * 0.20 + fgm * 0.13, 1.0);
+        vec2 gp = floor(vec2(grid.x * (0.52 + fgm * 0.011) + sin(iTime * 1.5 + fgm) * 3.0, grid.y * 0.54 + life * 32.0));
+        if (length(pix - gp) < 0.72) {
+            col += vec3(1.30, 1.14, 0.62) * sin(life * PI) * 0.75;
+        }
+    }
+
+    return col;
+}
+
+vec3 renderOlivetExtraLandmarks(vec2 pix, vec2 grid, float mx, vec3 col) {
+    // Pair of tiny perched sparrows resting on the left dry-stone wall
+    for (int sp = 0; sp < 2; ++sp) {
+        float sx = grid.x * (0.23 + float(sp) * 0.035);
+        float sy = mountOlivesH(grid, sx) - 0.5;
+        vec2 spp = pix - floor(vec2(sx, sy));
+        if (length(spp * vec2(0.8, 1.2)) < 1.1) col = vec3(0.42, 0.34, 0.26);
+    }
+
+    // Small stone boundary pillar / sundial beside the right stone bench
+    vec2 sdPos = floor(vec2(grid.x * 0.80, mountOlivesH(grid, grid.x * 0.80) - 6.0));
+    vec2 sdp = pix - sdPos;
+    if (abs(sdp.x) <= 1.2 && sdp.y >= 0.0 && sdp.y <= 5.5) {
+        col = mix(vec3(0.32, 0.28, 0.26), vec3(0.60, 0.52, 0.44), smoothstep(1.2, -1.2, sdp.x));
+    }
+
+    // Distant stone watchtower (Migdal Eder) on the far-right Judean hillside
+    vec2 twPos = floor(vec2(grid.x * 0.76, farRidgeH(grid.x * 0.76 + mx * 4.0, grid.y) - 2.0));
+    vec2 twp = pix - twPos;
+    if (abs(twp.x) <= 2.4 && twp.y >= 0.0 && twp.y <= 7.5) {
+        col = mix(vec3(0.44, 0.42, 0.50), vec3(0.72, 0.62, 0.52), smoothstep(2.4, -2.4, twp.x));
+    }
+
+    // Small terraced vineyard trellis rows on the mid-left valley slope below Bethany
+    for (int r = 0; r < 3; ++r) {
+        float fr = float(r);
+        float vy = midValleyH(grid.x * 0.14 + mx * 6.0, grid.y) - 14.0 - fr * 4.5;
+        for (int p = 0; p < 4; ++p) {
+            vec2 vp = pix - floor(vec2(grid.x * (0.10 + float(p) * 0.025), vy));
+            if (abs(vp.x) < 0.5 && vp.y >= 0.0 && vp.y <= 3.0) col = vec3(0.24, 0.16, 0.10);
+            if (length(vp - vec2(0.0, 2.5)) < 2.2) col = vec3(0.22, 0.36, 0.16);
+        }
+    }
+
+    // Lush foreground white Easter lilies & wild clover in the bottom-left corner
+    for (int l = 0; l < 6; ++l) {
+        float fl = float(l);
+        float lx = grid.x * (0.03 + fl * 0.026);
+        float ly = 3.0 + mod(fl * 3.0, 7.0);
+        float sw = sin(iTime * 1.9 + fl * 1.3) * 0.6;
+        if (pix.y >= ly && pix.y <= ly + 5.0 && abs(pix.x - (lx + sw)) < 0.55) {
+            col = vec3(0.14, 0.28, 0.14);
+        }
+        if (length(pix - floor(vec2(lx + sw, ly + 5.5))) < 1.3) {
+            col = vec3(1.08, 1.04, 0.92);
+        }
+    }
+
+    // Subtle sunlit leaf glints shimmering on both gnarled olive trees
+    vec2 olCell = floor(pix * 0.35);
+    if (hash12(olCell + vec2(floor(iTime * 1.6), 7.2)) > 0.985) {
+        if (pix.y > 24.0 && (pix.x < grid.x * 0.22 || pix.x > grid.x * 0.80) && pix.y < grid.y * 0.50) {
+            col += vec3(0.24, 0.28, 0.12);
+        }
+    }
+
+    return col;
+}
+
+vec3 renderAscensionCloudAndRayPolish(vec2 pix, vec2 grid, vec2 gloryPos, vec3 col) {
+    // Soft golden-white shimmer along the edges of the parting cloud break
+    float dGlory = length((pix - gloryPos) * vec2(0.75, 1.05));
+    if (dGlory > 18.0 && dGlory < 46.0 && hash12(floor(pix * 0.5) + floor(iTime * 1.5)) > 0.986) {
+        col += vec3(1.20, 1.08, 0.72) * 0.45;
+    }
+
+    // Subtle descending golden light dust around the apostles' uplifted faces
+    for (int i = 0; i < 6; ++i) {
+        float fi = float(i);
+        float life = mod(iTime * 0.18 + fi * 0.21, 1.0);
+        float sx = grid.x * (0.48 + fi * 0.032) + sin(iTime * 1.2 + fi) * 2.5;
+        float sy = mountOlivesH(grid, sx) + 18.0 - life * 14.0;
+        if (length(pix - floor(vec2(sx, sy))) < 0.68) {
+            col += vec3(1.22, 1.08, 0.64) * sin(life * PI) * 0.62;
+        }
+    }
+
+    // Soft foreground grass-blade silhouettes along the very bottom frame edge
+    if (pix.y < 3.5) {
+        float blade = hash11(pix.x * 1.7 + 3.1);
+        if (blade > 0.65 && pix.y < 1.5 + blade * 1.8) {
+            col *= 0.82;
+        }
+    }
+
+    // Floating white dandelion seeds drifting gently on the golden-hour breeze
+    for (int ds = 0; ds < 10; ++ds) {
+        float fds = float(ds);
+        float dx = mod(hash11(fds * 4.3) * grid.x + iTime * (2.6 + hash11(fds * 2.1) * 1.6), grid.x);
+        float dy = 14.0 + mod(hash11(fds * 8.9) * 58.0 + sin(iTime * 1.3 + fds) * 4.0, 58.0);
+        if (length(pix - floor(vec2(dx, dy))) < 0.68) {
+            col += vec3(1.12, 1.08, 0.92) * 0.58;
+        }
+    }
+
+    // Small wooden shepherd's flute & water flask resting on the right stone bench
+    vec2 bnTop = floor(vec2(grid.x * 0.835, mountOlivesH(grid, grid.x * 0.835) - 2.5));
+    if (sdSegment(pix, bnTop + vec2(-2.5, 0.0), bnTop + vec2(1.5, 0.5)) < 0.55) {
+        col = vec3(0.46, 0.30, 0.16);
+    }
+    if (length(pix - (bnTop + vec2(3.5, 0.8))) < 1.1) {
+        col = vec3(0.58, 0.36, 0.20);
+    }
+
+    // Subtle warm golden rim on the upper roof edge of the right shepherd's arbor
+    vec2 arbRoof = floor(vec2(grid.x * 0.76, 31.0));
+    if (abs(pix.x - arbRoof.x) <= 4.0 && abs(pix.y - arbRoof.y) < 0.8) {
+        col += vec3(0.32, 0.24, 0.10);
+    }
+
+    // Distant cypress pair flanking the Bethany village well
+    for (int bc = 0; bc < 2; ++bc) {
+        float bx = grid.x * (0.255 + float(bc) * 0.025);
+        float by = midValleyH(bx, grid.y) - 9.0;
+        if (drawCypress(pix, floor(vec2(bx, by)), 10.0, iTime) > 0.5) {
+            col = vec3(0.14, 0.24, 0.17);
+        }
+    }
+
+    // Subtle mossy stone steps cut into the steepest bend of the left footpath
+    for (int st = 0; st < 4; ++st) {
+        float sy = 26.0 + float(st) * 5.0;
+        float sx = grid.x * (0.14 + 0.40 * pow(sy / max(1.0, mountOlivesH(grid, grid.x * 0.35)), 0.88)) + sin(sy * 0.11) * 7.0;
+        if (abs(pix.x - sx) < 3.5 && abs(pix.y - sy) < 0.7) {
+            col = vec3(0.48, 0.42, 0.34);
+        }
+    }
+
+    // Tiny golden-hour sun-glint on the water inside the left limestone spring trough
+    vec2 trWater = floor(vec2(grid.x * 0.36, mountOlivesH(grid, grid.x * 0.36) - 14.5));
+    if (length(pix - trWater) < 3.5 && hash12(floor(pix * 0.5) + floor(iTime * 2.5)) > 0.94) {
+        col += vec3(1.16, 1.04, 0.68) * 0.55;
+    }
+
+    // Soft warm glow around the small resting oil lamp inside the shepherd's arbor
+    vec2 arbLan = floor(vec2(grid.x * 0.76, 23.2));
+    if (length(pix - arbLan) < 8.0) {
+        col += vec3(0.42, 0.28, 0.10) * (1.0 - length(pix - arbLan) / 8.0) * 0.25;
+    }
+
+    // Subtle distant horizon haze softening the far-right mountain shoulder
+    if (pix.x > grid.x * 0.70 && pix.y > grid.y * 0.35 && pix.y < grid.y * 0.44) {
+        col = mix(col, vec3(0.92, 0.82, 0.66), 0.12);
+    }
+
+    // Tiny dark resting swallow perched on the pilgrim trail sign
+    vec2 sgTop = floor(vec2(grid.x * 0.385 + 2.0, mountOlivesH(grid, grid.x * 0.385) + 6.2));
+    if (length(pix - sgTop) < 0.95) {
+        col = vec3(0.18, 0.16, 0.20);
+    }
+
+    // Subtle warm sunlit rim-glow on the tops of the distant Jerusalem city towers
+    float jTopY = farRidgeH(grid.x * 0.10, grid.y) + 8.5;
+    if (abs(pix.x - grid.x * 0.10) <= 5.5 && abs(pix.y - jTopY) < 0.7) {
+        col += vec3(0.32, 0.26, 0.14);
+    }
+
+    return col;
+}
+
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float pixelRows = 232.0;
     float pixelSize = max(1.0, floor(iResolution.y / pixelRows));
@@ -190,6 +624,24 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float rayMask = smoothstep(8.0, 26.0, rDist) * exp(-rDist / 165.0) * smoothstep(0.4, -0.3, sin(rAng));
     col += vec3(1.18, 0.98, 0.58) * rays * rayMask * 0.24;
 
+    // Subtle breathing concentric golden light halos inside the cloud break
+    for (int a = 0; a < 2; ++a) {
+        float ph = mod(iTime * 0.14 + float(a) * 0.5, 1.0);
+        float ring = exp(-pow((rDist - mix(14.0, 52.0, ph)) / 2.2, 2.0));
+        col += vec3(1.24, 1.12, 0.72) * ring * sin(ph * PI) * 0.10;
+    }
+
+    // Faint high-altitude wispy cirrus streaks in the upper cerulean zenith
+    for (int cs = 0; cs < 3; ++cs) {
+        float fcs = float(cs);
+        float cx = mod(fcs * 115.0 + iTime * 0.7, grid.x + 80.0) - 40.0;
+        float cy = grid.y * (0.86 + fcs * 0.04);
+        vec2 cp = pix - floor(vec2(cx, cy));
+        if (length(cp * vec2(0.06, 0.65)) < 1.2) {
+            col = mix(col, vec3(0.68, 0.80, 0.98), 0.28);
+        }
+    }
+
     // Soft distant high-altitude cloud bank behind the parting break
     float wrapW = grid.x + 180.0;
     vec2 fc1 = vec2(mod(grid.x * 0.10 + iTime * 1.1, wrapW) - 90.0, grid.y * 0.78);
@@ -224,6 +676,26 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         vec3 fCol = mix(vec3(0.56, 0.56, 0.68), vec3(0.38, 0.42, 0.54), fDepth);
         if (pix.y > fh - 1.5) fCol = mix(fCol, vec3(1.10, 0.88, 0.58), 0.58);
         col = fCol;
+    }
+
+    // Distant hazy Jerusalem city walls, Temple Mount & towers across the Kidron Valley (far-left ridge)
+    float jerBaseY = farRidgeH(grid.x * 0.10 + mx * 4.0, grid.y) - 1.0;
+    if (pix.x >= grid.x * 0.03 && pix.x <= grid.x * 0.17 && pix.y >= jerBaseY && pix.y <= jerBaseY + 12.0) {
+        // Outer limestone city wall
+        if (pix.y <= jerBaseY + 4.5) {
+            col = mix(vec3(0.62, 0.56, 0.60), vec3(0.78, 0.68, 0.62), smoothstep(jerBaseY, jerBaseY + 4.5, pix.y));
+        }
+        // Temple sanctuary & flanking stone towers
+        if (abs(pix.x - grid.x * 0.10) <= 5.5 && pix.y <= jerBaseY + 9.5) {
+            col = vec3(0.86, 0.78, 0.68);
+        }
+        if ((abs(pix.x - grid.x * 0.06) <= 2.2 || abs(pix.x - grid.x * 0.14) <= 2.2) && pix.y <= jerBaseY + 7.5) {
+            col = vec3(0.68, 0.60, 0.62);
+        }
+        // Golden Gate arch on the eastern Jerusalem wall facing Mount of Olives
+        if (abs(pix.x - grid.x * 0.10) <= 1.6 && pix.y <= jerBaseY + 3.2) {
+            col = vec3(0.42, 0.34, 0.36);
+        }
     }
 
     // Soft glowing morning mist ribbon resting inside the Kidron Valley
@@ -272,6 +744,18 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float shx = grid.x * 0.08 + sf * 5.2 + sin(iTime * 0.3 + sf * 2.1) * 1.0;
         float shy = midValleyH(shx + mx * 6.0, grid.y) - 6.0;
         if (length((pix - floor(vec2(shx, shy))) * vec2(0.75, 1.25)) < 1.15) col = vec3(0.92, 0.88, 0.80);
+    }
+
+    // Small stone Bethany village well & cistern beside the cottages
+    vec2 bWell = floor(vec2(vX + 24.0, vY + 1.0));
+    if (abs(pix.x - bWell.x) <= 2.4 && pix.y >= bWell.y && pix.y <= bWell.y + 2.8) {
+        col = vec3(0.66, 0.58, 0.50);
+    }
+
+    // Distant winding Kidron valley road disappearing toward Bethany
+    float kidRoadY = midValleyH(pix.x + mx * 6.0, grid.y) - 11.0 + sin(pix.x * 0.04) * 2.0;
+    if (pix.x < grid.x * 0.38 && abs(pix.y - kidRoadY) < 0.9) {
+        col = mix(col, vec3(0.64, 0.54, 0.42), 0.55);
     }
 
     for (int i = 0; i < 6; ++i) {
@@ -497,6 +981,13 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     }
 
     // Subtle foreground warm pollen motes drifting slowly across the meadow
+    col = renderForegroundOlivetDetails(pix, grid, col);
+    col = renderOlivetTerraceAndCaravan(pix, grid, mx, col);
+    col = renderExtraBirdsAndSkyGlow(pix, grid, gloryPos, col);
+    col = renderExtraCypressAndSkyDetails(pix, grid, mx, gloryPos, col);
+    col = renderOlivetCairnAndHerbs(pix, grid, mx, col);
+    col = renderOlivetExtraLandmarks(pix, grid, mx, col);
+    col = renderAscensionCloudAndRayPolish(pix, grid, gloryPos, col);
     for (int i = 0; i < 16; ++i) {
         float fi = float(i);
         float px = mod(hash11(fi * 8.3) * grid.x + iTime * (2.8 + hash11(fi * 2.7) * 2.8), grid.x);
