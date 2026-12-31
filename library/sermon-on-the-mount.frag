@@ -249,6 +249,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (pix.y <= mh) {
         float depth = clamp((mh - pix.y) / 56.0, 0.0, 1.0);
         float tex = vnoise(vec2(pix.x * 0.08, pix.y * 0.16));
+        float fineN = hash12(pix * 0.9);
         // Drifting soft cloud shadows across the meadow
         float cShadow = 0.88 + 0.12 * sin(pix.x * 0.028 - iTime * 0.35);
         vec3 gTop = vec3(0.42, 0.56, 0.24);
@@ -256,14 +257,60 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         vec3 gBot = vec3(0.09, 0.18, 0.12);
         vec3 gCol = mix(gTop, gMid, smoothstep(0.0, 0.45, depth));
         gCol = mix(gCol, gBot, smoothstep(0.42, 1.0, depth)) * cShadow;
-        if (tex > 0.60) gCol *= 1.14;
-        // Winding dusty limestone footpath climbing up the left slope toward the multitude
+        if (tex > 0.60) gCol *= 1.15;
+        if (tex < 0.36) gCol *= 0.86;
+        if (fineN > 0.92 && depth < 0.72) gCol += vec3(0.06, 0.08, 0.03);
+
+        // Two subtle curved limestone terrace retaining walls across the lower slope
+        float wallL = mh - 36.0 + sin(pix.x * 0.04) * 2.5;
+        if (uv.x > 0.32 && uv.x < 0.68 && abs(pix.y - wallL) <= 2.4 && pix.y < mh - 20.0) {
+            float bX = mod(pix.x + floor(pix.y / 2.0) * 4.0, 7.0);
+            float mortar = (bX < 1.0 || mod(pix.y, 2.0) < 0.6) ? 0.76 : 1.0;
+            gCol = (pix.y > wallL + 1.0 ? vec3(0.48, 0.42, 0.34) : vec3(0.26, 0.22, 0.20)) * mortar;
+        }
+        float wallR = mh - 26.0 + cos(pix.x * 0.05) * 2.0;
+        if (uv.x > 0.68 && uv.x < 0.95 && abs(pix.y - wallR) <= 2.2 && pix.y < mh - 14.0) {
+            float bX = mod(pix.x + floor(pix.y / 2.0) * 3.0, 7.0);
+            float mortar = (bX < 1.0 || mod(pix.y, 2.0) < 0.6) ? 0.76 : 1.0;
+            gCol = (pix.y > wallR + 0.9 ? vec3(0.48, 0.42, 0.34) : vec3(0.26, 0.22, 0.20)) * mortar;
+        }
+
+        // Winding dusty limestone footpath with individual stepping stones climbing toward the multitude
         float pathU = clamp(pix.y / max(1.0, mh), 0.0, 1.0);
         float pathX = grid.x * (0.14 + 0.26 * pow(pathU, 0.92)) + sin(pix.y * 0.10) * 6.0;
         float pd = abs(pix.x - pathX);
         float pHW = mix(8.0, 3.6, pathU);
         if (pd < pHW && pix.y < mh - 6.0) {
-            gCol = mix(gCol, vec3(0.56, 0.44, 0.30), smoothstep(pHW, pHW * 0.35, pd) * 0.78);
+            vec3 pCol = mix(vec3(0.56, 0.44, 0.30), vec3(0.36, 0.28, 0.20), depth * 0.55);
+            float stepN = hash12(floor(vec2((pix.x - pathX) / 4.0, pix.y / 3.0)));
+            if (pd < pHW * 0.7 && mod(pix.y, 3.0) < 1.6 && stepN > 0.48) pCol += vec3(0.08, 0.06, 0.03);
+            gCol = mix(gCol, pCol, smoothstep(pHW, pHW * 0.35, pd) * 0.85);
+        }
+
+        // Scattered organic limestone boulders & sunlit rocky outcrops across lower slopes
+        for (int b = 0; b < 6; ++b) {
+            float bf = float(b);
+            float bx = grid.x * (b == 0 ? 0.08 : (b == 1 ? 0.22 : (b == 2 ? 0.48 : (b == 3 ? 0.63 : (b == 4 ? 0.76 : 0.92)))));
+            float by = mountH(grid, bx) - (b == 2 || b == 3 ? 42.0 : (b == 1 ? 30.0 : 22.0));
+            vec2 bp = pix - floor(vec2(bx, by));
+            float bRad = 4.2 + hash11(bf * 7.3) * 2.8;
+            float bd = length(bp * vec2(0.75, 1.18)) + (vnoise(bp * 0.65 + bf * 2.1) - 0.5) * 1.4;
+            if (bd < bRad) {
+                float topRim = smoothstep(bRad * 0.15, bRad * 0.9, bp.y);
+                gCol = mix(vec3(0.16, 0.16, 0.17), vec3(0.54, 0.46, 0.36), topRim * 0.80);
+            }
+        }
+
+        // Low rounded Mediterranean rosemary/olive shrubs clustered on the hillside
+        for (int s = 0; s < 7; ++s) {
+            float sf = float(s);
+            float sx = grid.x * (0.06 + sf * 0.145);
+            float sy = mountH(grid, sx) - (mod(sf, 2.0) < 0.5 ? 28.0 : 38.0);
+            vec2 sp = pix - floor(vec2(sx, sy));
+            float sD = length(sp * vec2(0.72, 1.25)) + (vnoise(sp * 0.7 + sf) - 0.5) * 1.4;
+            if (sD < 4.5) {
+                gCol = sp.y > 0.8 ? vec3(0.24, 0.40, 0.18) : vec3(0.09, 0.20, 0.12);
+            }
         }
 
         // Woven wicker bread/fish baskets & clay amphora near the foreground of the multitude
@@ -273,6 +320,12 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (length((pix - bsk2) * vec2(0.85, 1.15)) < 2.4) gCol = vec3(0.58, 0.40, 0.22);
         vec2 amp = floor(vec2(grid.x * 0.56, mountH(grid, grid.x * 0.56) - 17.5));
         if (length((pix - amp) * vec2(1.15, 0.85)) < 2.2) gCol = vec3(0.62, 0.32, 0.20);
+
+        // Flat limestone bench tucked beneath the ancient right olive tree
+        vec2 benC = floor(vec2(grid.x * 0.825, mountH(grid, grid.x * 0.825) - 8.0));
+        if (abs(pix.x - benC.x) <= 5.5 && pix.y >= benC.y && pix.y <= benC.y + 2.6) {
+            gCol = pix.y > benC.y + 1.2 ? vec3(0.60, 0.52, 0.42) : vec3(0.32, 0.26, 0.24);
+        }
 
         // Golden sunrise rim along upper crest
         gCol += vec3(0.56, 0.44, 0.16) * smoothstep(mh - 3.0, mh, pix.y) * 0.62;
