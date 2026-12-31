@@ -1,6 +1,22 @@
 {
-  "activeId": "the-transfiguration",
+  "activeId": "the-miraculous-catch",
   "shaders": [
+    {
+      "id": "road-to-emmaus",
+      "name": "Camino a Emaús",
+      "description": "Atardecer naranja y violeta en un sendero rural entre trigales dorados, amapolas, cipreses, olivos y un arroyo con puente de piedra: Jesús caminando junto a dos discípulos hacia la aldea iluminada de Emaús con humo en las chimeneas.",
+      "file": "library/road-to-emmaus.frag",
+      "thumbnail": "thumbnails/road-to-emmaus.png",
+      "fps": 24,
+      "speed": 0.80,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "sacred",
+        "sunset"
+      ]
+    },
     {
       "id": "the-miraculous-catch",
       "name": "La Pesca Milagrosa (Mar de Galilea)",
@@ -8,7 +24,7 @@
       "file": "library/the-miraculous-catch.frag",
       "thumbnail": "thumbnails/the-miraculous-catch.png",
       "fps": 24,
-      "speed": 0.80,
+      "speed": 0.8,
       "mouse": true,
       "favorite": false,
       "tags": [
