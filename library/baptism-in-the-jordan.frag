@@ -781,9 +781,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 jBase = floor(vec2(grid.x * 0.485, horizonY - 26.0));
     vec2 johnBase = floor(vec2(grid.x * 0.514, horizonY - 25.0));
     if (pix.y < horizonY) {
-        float rD = length((pix - (jBase + vec2(4.0, 0.0))) * vec2(0.48, 1.65));
-        float wave = sin(rD * 1.15 - iTime * 3.0) * exp(-rD / 22.0);
-        if (wave > 0.34) col += vec3(0.55, 0.62, 0.46);
+        float rD = length((pix - (jBase + vec2(4.0, 0.0))) * vec2(0.55, 1.65));
+        float fadeR = exp(-rD / 9.5);
+        float wave = sin(rD * 1.25 - iTime * 2.4) * fadeR;
+        if (wave > 0.24) col = mix(col, vec3(0.82, 0.92, 0.86), 0.38 * smoothstep(0.24, 0.55, wave));
     }
 
     // Jesus (white linen tunic, warm skin, dark hair, delicate golden halo)
