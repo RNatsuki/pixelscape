@@ -295,12 +295,14 @@ float getRoadCenterX(float y, vec2 grid, float horizonY) {
 }
 
 vec3 renderFieldsAndRuralRoad(vec2 pix, vec2 grid, float horizonY, vec3 col) {
-    if (pix.y >= horizonY) return col;
+    float fieldTopY = horizonY + 4.5 * sin(pix.x * 0.025 + 0.8) + 2.0 * cos(pix.x * 0.07);
+    if (pix.y > fieldTopY && pix.y > horizonY) return col;
 
-    float depth = clamp((horizonY - pix.y) / horizonY, 0.0, 1.0);
+    float depth = clamp((fieldTopY - pix.y) / max(1.0, fieldTopY), 0.0, 1.0);
     float roadX = getRoadCenterX(pix.y, grid, horizonY);
     float roadHW = mix(3.5, 28.0, pow(depth, 0.88));
     float dRoad = abs(pix.x - roadX);
+    if (pix.y > fieldTopY && dRoad > roadHW + 1.5) return col;
 
     // Rich golden-ochre farmland & meadow ground
     float groundN = (vnoise(pix * 0.22) - 0.5) * 0.06;
@@ -360,21 +362,22 @@ vec3 renderFieldsAndRuralRoad(vec2 pix, vec2 grid, float horizonY, vec3 col) {
         }
     }
 
-    // Small arched stone culvert & evening brook crossing under the road in the upper-midground
-    float brookY = horizonY - 26.0 + sin(pix.x * 0.05) * 3.5;
-    if (abs(pix.y - brookY) < 2.0) {
+    // Small arched stone culvert & diagonal evening brook curving from the left field under the road
+    float brookY = horizonY - 34.0 + (pix.x / grid.x) * 20.0 + sin(pix.x * 0.045) * 3.0;
+    float brookW = mix(2.6, 1.3, clamp(pix.x / (grid.x * 0.72), 0.0, 1.0));
+    if (pix.x < grid.x * 0.70 && abs(pix.y - brookY) < brookW + 1.2) {
         if (dRoad < roadHW + 3.0) {
-            // Stone bridge parapets
             if (abs(pix.y - brookY) > 1.0) gCol = vec3(0.38, 0.30, 0.26);
-        } else {
+        } else if (abs(pix.y - brookY) < brookW) {
             float sh = 0.82 + 0.18 * sin(pix.x * 0.3 + iTime * 2.5);
             gCol = mix(gCol, vec3(0.28, 0.34, 0.48) * sh, 0.78);
+        } else {
+            gCol = mix(gCol, vec3(0.18, 0.26, 0.14), 0.72);
         }
     }
 
-    // Organic hedgerow & grassy transition along the top edge of the wheat field
-    float hedgeEdge = horizonY - 2.0 + 3.5 * sin(pix.x * 0.06) + 2.0 * cos(pix.x * 0.15);
-    if (pix.y >= hedgeEdge - 3.0 && dRoad > roadHW + 2.0) {
+    // Organic hedgerow & grassy transition along the rolling top edge of the wheat field
+    if (pix.y >= fieldTopY - 3.5 && dRoad > roadHW + 2.0) {
         gCol = mix(vec3(0.18, 0.22, 0.14), vec3(0.28, 0.24, 0.16), vnoise(pix * 0.35));
     }
 
@@ -762,8 +765,8 @@ vec3 renderForegroundWheatAndMoths(vec2 pix, vec2 grid, float horizonY, vec3 col
     }
 
     // Subtle warm golden sunset sparkles on the evening brook
-    float brookY = horizonY - 26.0 + sin(pix.x * 0.05) * 3.5;
-    if (abs(pix.y - brookY) < 1.5 && abs(pix.x - getRoadCenterX(pix.y, grid, horizonY)) > 16.0) {
+    float brookY = horizonY - 34.0 + (pix.x / grid.x) * 20.0 + sin(pix.x * 0.045) * 3.0;
+    if (pix.x < grid.x * 0.70 && abs(pix.y - brookY) < 1.5 && abs(pix.x - getRoadCenterX(pix.y, grid, horizonY)) > 16.0) {
         vec2 bCell = floor(pix * 0.4);
         if (hash12(bCell + vec2(floor(iTime * 2.0), 5.1)) > 0.975) {
             col += vec3(1.18, 0.82, 0.36) * 0.70;
