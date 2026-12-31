@@ -11,15 +11,11 @@ mkdir -p "$APPDIR"
 make -C "$ROOT_DIR" all
 make -C "$ROOT_DIR" install DESTDIR="$APPDIR" PREFIX=/usr
 
-# Top-level AppImage metadata & icon
+# Top-level AppImage metadata & pixel-art icon
 cp "$ROOT_DIR/packaging/pixelscape.desktop" "$APPDIR/pixelscape.desktop"
-if command -v ffmpeg >/dev/null 2>&1 && [[ -f "$ROOT_DIR/thumbnails/starlit-desert-oasis.png" ]]; then
-    ffmpeg -y -loglevel error -i "$ROOT_DIR/thumbnails/starlit-desert-oasis.png" -vf "crop=360:360:140:0,scale=256:256:flags=neighbor" "$APPDIR/pixelscape.png"
-    cp "$APPDIR/pixelscape.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/pixelscape.png" 2>/dev/null || {
-        mkdir -p "$APPDIR/usr/share/icons/hicolor/256x256/apps"
-        cp "$APPDIR/pixelscape.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/pixelscape.png"
-    }
-fi
+cp "$ROOT_DIR/packaging/pixelscape.png" "$APPDIR/pixelscape.png"
+mkdir -p "$APPDIR/usr/share/icons/hicolor/256x256/apps"
+cp "$ROOT_DIR/packaging/pixelscape.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/pixelscape.png"
 
 cat > "$APPDIR/AppRun" <<'EOF'
 #!/usr/bin/env bash

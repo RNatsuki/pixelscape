@@ -39,6 +39,7 @@ install: $(BIN) $(X11_BIN)
 	install -m644 library/*.frag "$(DESTDIR)$(PREFIX)/share/pixelscape/library/"
 	install -m644 thumbnails/*.png "$(DESTDIR)$(PREFIX)/share/pixelscape/thumbnails/"
 	install -Dm644 packaging/pixelscape.desktop "$(DESTDIR)$(PREFIX)/share/applications/pixelscape.desktop"
+	install -Dm644 packaging/pixelscape.png "$(DESTDIR)$(PREFIX)/share/icons/hicolor/256x256/apps/pixelscape.png"
 	install -Dm644 LICENSE "$(DESTDIR)$(PREFIX)/share/licenses/pixelscape/LICENSE"
 
 clean:
