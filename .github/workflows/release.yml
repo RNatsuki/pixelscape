@@ -15,7 +15,7 @@ jobs:
       - name: Install build & test deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y g++ libegl1-mesa-dev libgles2-mesa-dev python3
+          sudo apt-get install -y g++ libegl1-mesa-dev libgles2-mesa-dev libx11-dev libgl-dev python3
       - name: Build render_shader
         run: make
       - name: Verify vault manifest & Python syntax
