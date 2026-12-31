@@ -558,11 +558,38 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     }
     // Olive trees on left & right midground slopes
     for (int i = 0; i < 3; ++i) {
-        float ox = (i == 0 ? grid.x * 0.14 : (i == 1 ? grid.x * 0.80 : grid.x * 0.89));
+        float ox = (i == 0 ? grid.x * 0.14 : (i == 1 ? grid.x * 0.78 : grid.x * 0.84));
         float oy = midHillH(ox + mx * 6.0, grid.y) - 1.0;
         if (drawOliveTree(pix, floor(vec2(ox, oy)), 1.05, iTime) > 0.5) {
             col = vec3(0.07, 0.05, 0.095);
         }
+    }
+
+    // Rock-cut garden tomb & rolled circular stone on the background right hill with winding footpath
+    vec2 bgTomb = floor(vec2(grid.x * 0.915, midHillH(grid.x * 0.915 + mx * 6.0, grid.y) - 1.5));
+    // Winding dusty footpath descending gently from the tomb doorway along the background hillside
+    if (pix.y < bgTomb.y + 1.0 && pix.y > bgTomb.y - 26.0 && pix.x > grid.x * 0.72 && pix.x < bgTomb.x + 12.0) {
+        float pk = clamp((bgTomb.y - pix.y) / 26.0, 0.0, 1.0);
+        float pCenter = bgTomb.x - pk * 34.0 + sin(pk * 5.2) * 5.5;
+        float pd = abs(pix.x - pCenter);
+        float pHalfW = mix(1.4, 2.8, pk);
+        if (pd < pHalfW && pix.y < midHillH(pix.x + mx * 6.0, grid.y)) {
+            col = mix(col, vec3(0.32, 0.21, 0.19), smoothstep(pHalfW, 0.4, pd) * 0.65);
+        }
+    }
+    vec2 btp = pix - bgTomb;
+    if (length((btp - vec2(0.0, 2.0)) * vec2(0.75, 0.90)) < 6.8 && btp.y >= -2.5) {
+        col = btp.y > 6.5 ? vec3(0.42, 0.24, 0.18) : (btp.y > 3.2 ? vec3(0.24, 0.14, 0.15) : vec3(0.14, 0.085, 0.11));
+    }
+    // Dark arched doorway on the background tomb
+    if ((abs(btp.x) <= 2.6 && btp.y >= -2.0 && btp.y <= 2.0) || (length(btp - vec2(0.0, 2.0)) <= 2.6 && btp.y >= 1.6)) {
+        col = vec3(0.025, 0.018, 0.04);
+    }
+    // Distinct circular millstone rolled beside the tomb entrance
+    vec2 bgStone = bgTomb + vec2(5.8, 1.0);
+    float bsD = length(pix - bgStone);
+    if (bsD <= 3.3) {
+        col = bsD > 2.3 ? vec3(0.40, 0.25, 0.19) : vec3(0.18, 0.11, 0.125);
     }
     // Distant tiny torch procession walking slowly along valley slope
     for (int i = 0; i < 3; ++i) {
@@ -951,24 +978,6 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (length(pix - ep) < 0.7) {
             col += mix(vec3(1.35, 0.88, 0.32), vec3(1.10, 0.40, 0.10), eLife) * (1.0 - eLife * 0.85);
         }
-    }
-
-    // Rock-cut garden tomb on the far-right hill crest (clear silhouette + rim-lit facade & rolled stone)
-    vec2 tombC = floor(vec2(grid.x * 0.905, calvaryH(grid, grid.x * 0.905) - 1.0));
-    vec2 tp = pix - tombC;
-    if (length((tp - vec2(0.0, 2.5)) * vec2(0.72, 0.86)) < 7.8 && tp.y >= -2.5) {
-        vec3 tRock = tp.y > 7.5 ? vec3(0.42, 0.24, 0.18) : (tp.y > 4.0 ? vec3(0.24, 0.14, 0.15) : vec3(0.14, 0.085, 0.11));
-        col = tRock;
-    }
-    // Dark arched tomb doorway
-    if ((abs(tp.x) <= 3.1 && tp.y >= -2.0 && tp.y <= 2.4) || (length(tp - vec2(0.0, 2.4)) <= 3.1 && tp.y >= 2.0)) {
-        col = vec3(0.025, 0.018, 0.04);
-    }
-    // Distinct circular millstone rolled beside the tomb entrance with warm rim edge
-    vec2 stoneC = tombC + vec2(6.8, 1.5);
-    float stD = length(pix - stoneC);
-    if (stD <= 4.1) {
-        col = stD > 3.0 ? vec3(0.38, 0.24, 0.19) : vec3(0.17, 0.105, 0.12);
     }
 
     // Small Roman guard tent on lower-left slope with gently rippling flap & entrance lantern
