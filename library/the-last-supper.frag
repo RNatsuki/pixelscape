@@ -238,12 +238,20 @@ vec3 renderWallTapestry(vec2 pix, float x0, float x1, float y0, float y1, float 
     if (dx < 2.5 || dy < 3.0 || (dx > 4.2 && dx < 5.4 && dy > 4.8 && dy < 6.0)) {
         tap = vec3(0.68, 0.48, 0.20);
     }
-    // Central woven golden chalice & olive-branch emblem
+    // Central woven golden Passover menorah & geometric diamond medallion (authentic Upper Room motif)
     vec2 ep = pix - vec2(cxT, cyT);
-    if (abs(ep.x) < 1.2 && abs(ep.y) < 11.0) tap = vec3(0.66, 0.46, 0.20);
-    if (abs(ep.y - 2.0) < 1.2 && abs(ep.x) < 5.5) tap = vec3(0.66, 0.46, 0.20);
-    if (length(ep - vec2(0.0, 14.0)) < 2.5 || length(ep - vec2(0.0, -14.0)) < 2.5) {
-        tap = vec3(0.74, 0.54, 0.24);
+    // Outer diamond border
+    float diam = abs(ep.x) * 1.4 + abs(ep.y);
+    if (abs(diam - 14.0) < 1.1) tap = vec3(0.68, 0.48, 0.20);
+    // Menorah stem & base
+    if (abs(ep.x) < 0.9 && ep.y >= -8.0 && ep.y <= 7.0) tap = vec3(0.76, 0.56, 0.24);
+    if (abs(ep.x) < 4.0 && abs(ep.y + 8.0) < 1.1) tap = vec3(0.76, 0.56, 0.24);
+    // 3 curved menorah branch pairs
+    for (int b = 1; b <= 3; ++b) {
+        float bw = float(b) * 2.2;
+        float by = -4.0 + float(b) * 1.5;
+        if (abs(abs(ep.x) - bw) < 0.8 && ep.y >= by && ep.y <= 6.0) tap = vec3(0.74, 0.54, 0.22);
+        if (abs(ep.y - by) < 0.8 && abs(ep.x) <= bw) tap = vec3(0.74, 0.54, 0.22);
     }
     // Subtle scalloped bottom fringe
     if (pix.y < y0 + 3.5 && mod(floor(pix.x), 3.0) == 0.0) tap = vec3(0.76, 0.58, 0.26);
@@ -676,8 +684,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     for (int i = 0; i < 13; ++i) {
         float off = float(i - 6);
-        float clusterShift = off == 0.0 ? 0.0 : (sign(off) * (3.0 + floor(abs(off) / 3.0) * 2.5));
-        float sx = cx + off * 17.5 + clusterShift;
+        float clusterShift = off == 0.0 ? 0.0 : (sign(off) * (4.0 + floor((abs(off) - 0.5) / 3.0) * 5.5));
+        float sx = cx + off * 20.5 + clusterShift;
         bool isJ = (i == 6);
 
         float lean = isJ ? 0.0 :
@@ -744,8 +752,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // Apostles' sandals & robe hems resting along the wooden bench beneath the table
     for (int i = 0; i < 13; ++i) {
         float off = float(i - 6);
-        float clusterShift = off == 0.0 ? 0.0 : (sign(off) * (3.0 + floor(abs(off) / 3.0) * 2.5));
-        float sx = cx + off * 17.5 + clusterShift;
+        float clusterShift = off == 0.0 ? 0.0 : (sign(off) * (4.0 + floor((abs(off) - 0.5) / 3.0) * 5.5));
+        float sx = cx + off * 20.5 + clusterShift;
         if (abs(pix.x - sx) <= 3.8 && pix.y >= tableBot - 7.5 && pix.y < tableBot) {
             col = (i == 6) ? vec3(0.32, 0.09, 0.11) : vec3(0.16, 0.12, 0.14);
         }
@@ -823,10 +831,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         col = pix.x < brdC.x + 2.0 ? vec3(0.92, 0.80, 0.56) : vec3(0.66, 0.42, 0.20);
     }
 
-    // Silver platters with roasted fish, lamb & bitter herbs (maror)
-    for (int f = -2; f <= 2; ++f) {
+    // Silver platters with roasted fish, lamb & bitter herbs (maror) across the full table
+    for (int f = -4; f <= 4; ++f) {
         if (f == 0) continue;
-        vec2 fp = floor(vec2(cx + float(f) * 34.0, tableTop + 1.0));
+        vec2 fp = floor(vec2(cx + float(f) * 32.0, tableTop + 1.0));
         if (length((pix - fp) * vec2(0.42, 1.8)) < 3.0) col = vec3(0.58, 0.54, 0.56);
         if (length((pix - (fp + vec2(0.0, 1.2))) * vec2(0.6, 1.6)) < 1.9) col = vec3(0.74, 0.56, 0.36);
         if (length(pix - (fp + vec2(2.2, 1.0))) < 1.1) col = vec3(0.28, 0.46, 0.22);
@@ -834,12 +842,27 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     }
 
     // Golden fruit bowls overflowing with pomegranates, figs & dark purple grapes
-    for (int fb = -1; fb <= 1; fb += 2) {
-        vec2 fbp = floor(vec2(cx + float(fb) * 68.0, tableTop + 1.2));
+    for (int fb = -2; fb <= 2; ++fb) {
+        if (fb == 0) continue;
+        vec2 fbp = floor(vec2(cx + float(fb) * 62.0, tableTop + 1.2));
         if (length((pix - fbp) * vec2(0.62, 1.3)) < 2.8) col = vec3(0.86, 0.66, 0.24);
         if (length(pix - (fbp + vec2(-1.2, 1.8))) < 1.15) col = vec3(0.70, 0.16, 0.24);
         if (length(pix - (fbp + vec2( 1.2, 1.6))) < 1.1) col = vec3(0.42, 0.22, 0.48);
         if (length(pix - (fbp + vec2( 0.0, 2.2))) < 1.0) col = vec3(0.48, 0.28, 0.32);
+    }
+
+    // Stacked unleavened matzah flatbreads & tall brass wine pitchers near the table ends
+    for (int endSide = -1; endSide <= 1; endSide += 2) {
+        vec2 matC = floor(vec2(cx + float(endSide) * 144.0, tableTop + 0.8));
+        for (int m = 0; m < 3; ++m) {
+            vec2 mp = pix - (matC + vec2(0.0, float(m) * 1.1));
+            if (abs(mp.x) <= 4.2 && abs(mp.y) < 0.6) col = vec3(0.86, 0.74, 0.48);
+        }
+        vec2 pitC = floor(vec2(cx + float(endSide) * 155.0, tableTop + 0.5));
+        vec2 pp = pix - pitC;
+        if (pp.y >= 0.0 && pp.y <= 7.5 && abs(pp.x) <= mix(1.4, 2.5, sin(clamp(pp.y / 7.5, 0.0, 1.0) * PI))) {
+            col = vec3(0.82, 0.62, 0.26);
+        }
     }
 
     // Ceramic charoset bowls, olive oil cruets & wooden salt cellars
