@@ -378,10 +378,10 @@ vec3 renderStormySea(
         seaCol = mix(seaCol, vec3(0.84, 0.74, 0.48), 0.52);
     }
 
-    // Concentric calm golden pixel ripples radiating around Jesus' feet
+    // Concentric calm golden pixel ripples radiating around Jesus' feet (16-bit dithered)
     if (jWaterDist < 24.0) {
-        float jWave = sin(jWaterDist * 1.15 - iTime * 2.2) * exp(-jWaterDist / 16.0);
-        if (jWave > 0.42) seaCol += vec3(0.50, 0.44, 0.28);
+        float jWave = sin(jWaterDist * 1.15 - iTime * 2.2) * exp(-jWaterDist / 15.0);
+        if (jWave > 0.46 && stipple2(pix) > 0.35) seaCol += vec3(0.42, 0.36, 0.22);
     }
 
     // Warm amber oil-lantern reflection dancing in pixel steps below the fishing boat
@@ -479,7 +479,7 @@ vec3 renderFishingBoat(vec2 pix, vec2 boatPos, vec3 col) {
     float bBob = sin(iTime * 2.4) * 1.6;
     float bPitch = sin(iTime * 2.4 + 0.6) * 0.11;
     vec2 bCenter = floor(boatPos + vec2(0.0, bBob));
-    vec2 bp = pix - bCenter;
+    vec2 bp = (pix - bCenter) * 0.80;
     vec2 rbp = vec2(bp.x - bp.y * bPitch, bp.y + bp.x * bPitch);
 
     // Spray/foam splashing against the boat's bow and stern
@@ -597,7 +597,7 @@ vec3 renderFishingBoat(vec2 pix, vec2 boatPos, vec3 col) {
     }
 
     // Warm flickering bow oil lantern illuminating the disciples & boat prow
-    vec2 lanP = bCenter + vec2(-16.5, 5.0);
+    vec2 lanP = bCenter + vec2(-20.5, 6.2);
     float lFlk = 0.85 + 0.15 * sin(iTime * 8.1);
     float lD = length(pix - lanP);
     if (lD < 1.35) col = vec3(1.36, 0.96, 0.36) * lFlk;
@@ -612,13 +612,13 @@ vec3 renderFishingBoat(vec2 pix, vec2 boatPos, vec3 col) {
 
 vec3 renderPeterAndJesus(vec2 pix, vec2 grid, float seaY, vec2 jesusPos, vec3 col) {
     // 1) Peter Stepping Onto the Water Halfway Between the Boat and Jesus
-    vec2 peterBase = floor(vec2(grid.x * 0.51, seaY - 15.0));
-    vec2 pp = pix - peterBase;
+    vec2 peterBase = floor(vec2(grid.x * 0.51, seaY - 16.0));
+    vec2 pp = (pix - peterBase) * 0.80;
     float pBob = sin(iTime * 2.0) * 0.45;
 
     // Splash / sinking ripple ring around Peter's ankles
     float pRipD = length((pix - peterBase) * vec2(0.55, 1.65));
-    if (pRipD < 7.0 && abs(pRipD - (3.2 + sin(iTime * 3.5) * 0.6)) < 0.7) {
+    if (pRipD < 8.0 && abs(pRipD - (3.6 + sin(iTime * 3.5) * 0.6)) < 0.7 && stipple2(pix) > 0.30) {
         col = mix(col, vec3(0.66, 0.80, 0.90), 0.55);
     }
 
@@ -637,20 +637,20 @@ vec3 renderPeterAndJesus(vec2 pix, vec2 grid, float seaY, vec2 jesusPos, vec3 co
         col = vec3(0.32, 0.26, 0.24);
     }
     // Outstretched hand reaching toward Jesus
-    if (sdSegment(pix, peterBase + vec2(-1.6, 10.5), peterBase + vec2(-6.2, 12.5)) <= 0.85) {
+    if (sdSegment(pp, vec2(-1.6, 10.5), vec2(-6.2, 12.5)) <= 0.85) {
         col = vec3(0.72, 0.54, 0.40);
     }
 
     // 2) Jesus Walking Peacefully on the Storm Water (Left-Center Focal Point)
-    vec2 jp = pix - jesusPos;
+    vec2 jp = (pix - jesusPos) * 0.80;
     float jHover = sin(iTime * 1.5) * 0.35;
-    vec2 jHaloC = jesusPos + vec2(0.0, 21.5 + jHover);
+    vec2 jHaloC = jesusPos + vec2(0.0, 26.5 + jHover);
 
     // Soft radiant golden-white aura illuminating the storm mist & robes
-    float jAura = exp(-length((pix - (jesusPos + vec2(0.0, 12.0))) * vec2(0.85, 0.65)) / 26.0);
+    float jAura = exp(-length((pix - (jesusPos + vec2(0.0, 15.0))) * vec2(0.85, 0.65)) / 30.0);
     col += vec3(1.26, 1.10, 0.68) * jAura * 0.36;
     // Diffuse golden-white head halo glow
-    col += vec3(1.32, 1.18, 0.72) * exp(-length(pix - jHaloC) / 6.5) * 0.38;
+    col += vec3(1.32, 1.18, 0.72) * exp(-length(pix - jHaloC) / 7.5) * 0.38;
 
     // Wind-blown white tunic & flowing crimson mantle
     float windHem = sin(iTime * 4.5 + jp.y * 0.35) * (1.0 - clamp(jp.y / 19.0, 0.0, 1.0)) * 1.4;
@@ -670,10 +670,10 @@ vec3 renderPeterAndJesus(vec2 pix, vec2 grid, float seaY, vec2 jesusPos, vec3 co
     }
 
     // Extended hand reaching calmly toward Peter
-    if (sdSegment(pix, jesusPos + vec2(2.0, 15.0), jesusPos + vec2(8.0, 17.2)) <= 1.0) {
+    if (sdSegment(jp, vec2(2.0, 15.0), vec2(8.0, 17.2)) <= 1.0) {
         col = vec3(1.08, 1.04, 0.94);
     }
-    if (length(pix - (jesusPos + vec2(8.2, 17.3))) < 1.1) {
+    if (length(jp - vec2(8.2, 17.3)) < 1.1) {
         col = vec3(0.86, 0.66, 0.50);
     }
 
