@@ -415,35 +415,31 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (gp.y >= 2.0 && gp.y <= 3.5 && abs(gp.x - sway) <= 0.7) col = vec3(0.36, 0.48, 0.20);
     }
 
-    // 7) Reverent Small Group of Disciples & Two White-Robed Angels on the Terrace Crest
+    // 7) Reverent Small Group of Disciples & Two Men in Radiant White Robes (Acts 1:10)
     for (int i = 0; i < 9; ++i) {
         float off = float(i - 4);
         bool isAngel = (i == 0 || i == 8);
         float sx = grid.x * 0.56 + off * (isAngel ? 13.5 : 9.8);
         float sy = mountOlivesH(grid, sx) - 1.0;
+        vec2 footP = floor(vec2(sx, sy));
         float lean = off < 0.0 ? 0.5 : (off > 0.0 ? -0.5 : 0.0);
         float raise = (!isAngel && (i == 2 || i == 6)) ? 1.0 : 0.0;
-        float hit = drawDisciple(pix, floor(vec2(sx, sy)), isAngel ? 14.0 : 12.0 + hash11(float(i)) * 1.8, lean, raise, float(i) * 1.5, iTime);
+        // Soft luminous glow radiating gently around the two men dressed in white (no wings)
+        if (isAngel) {
+            float glowD = length((pix - (footP + vec2(0.0, 6.8))) * vec2(0.95, 0.72));
+            float glowPulse = 0.88 + 0.12 * sin(iTime * 1.5 + float(i));
+            col += vec3(1.24, 1.14, 0.78) * exp(-glowD / 9.5) * 0.34 * glowPulse;
+        }
+        float figH = isAngel ? 13.2 : 12.0 + hash11(float(i)) * 1.8;
+        float hit = drawDisciple(pix, footP, figH, lean, raise, float(i) * 1.5, iTime);
         if (hit > 0.5) {
-            vec2 ap = pix - floor(vec2(sx, sy));
-            if (ap.y > (isAngel ? 10.2 : 9.0)) {
-                col = isAngel ? vec3(1.10, 1.02, 0.88) : vec3(0.76, 0.56, 0.42);
+            vec2 ap = pix - footP;
+            if (ap.y > figH * 0.74) {
+                col = isAngel ? vec3(0.88, 0.72, 0.56) : vec3(0.76, 0.56, 0.42);
             } else {
-                col = isAngel ? vec3(1.06, 1.02, 0.94) :
+                col = isAngel ? vec3(1.16, 1.12, 1.00) :
                      (mod(float(i), 3.0) == 0.0 ? vec3(0.28, 0.36, 0.54) :
                      (mod(float(i), 3.0) == 1.0 ? vec3(0.58, 0.26, 0.22) : vec3(0.64, 0.46, 0.28)));
-            }
-        }
-        // Soft delicate feathered wing silhouette + warm golden edge so both angels read crisply
-        if (isAngel) {
-            vec2 ap = pix - floor(vec2(sx, sy));
-            if (abs(ap.x) > 1.6 && abs(ap.x) <= 5.8 && ap.y >= 3.8 && ap.y <= 11.8 &&
-                abs(ap.y - (6.2 + abs(ap.x) * 0.68)) < 1.9) {
-                col = vec3(0.76, 0.64, 0.46);
-            }
-            if (abs(ap.x) > 1.8 && abs(ap.x) <= 5.3 && ap.y >= 4.2 && ap.y <= 11.2 &&
-                abs(ap.y - (6.2 + abs(ap.x) * 0.68)) < 1.35) {
-                col = vec3(1.16, 1.12, 0.98);
             }
         }
     }
