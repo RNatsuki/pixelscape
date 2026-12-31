@@ -74,8 +74,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float trFrontX = floor(mix(grid.x + 30.0, -140.0, trCycle));
     vec2 hlPos = vec2(trFrontX - 1.0, railY + 5.5);
 
-    // 1) Crisp Winter Night Sky + Distant Snow-Capped Mountains
+    // Crisp Winter Night Sky with whisper-soft northern aurora tint high in the zenith!
     vec3 skyRaw = mix(vec3(0.115, 0.155, 0.295), vec3(0.020, 0.032, 0.095), smoothstep(0.22, 0.96, uv.y));
+    float aur = smoothstep(0.72, 0.96, uv.y) * (0.5 + 0.5 * sin(uv.x * 7.0 + iTime * 0.18 + sin(uv.x * 3.0) * 2.0));
+    skyRaw += mix(vec3(0.04, 0.22, 0.20), vec3(0.14, 0.10, 0.28), smoothstep(0.82, 0.98, uv.y)) * aur * 0.22;
     float sb = (bayer4(pix) - 0.5) / 22.0;
     vec3 col = floor(clamp(skyRaw + sb, 0.0, 1.0) * 22.0 + 0.5) / 22.0;
 
@@ -152,8 +154,11 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                 bool frame = (abs(sd.y - 8.0) < 0.5 || abs(mod(sd.x + 25.0, 10.0) - 5.0) < 0.45);
                 col = frame ? vec3(0.24, 0.14, 0.12) : vec3(1.30, 0.94, 0.40) * flick;
             }
-            // Station awning overhang
+            // Station awning overhang + warm glowing fairy string lights draped underneath!
             if (sd.y >= 13.0 && sd.y <= 15.2 && abs(sd.x) <= 29.0) col = vec3(0.12, 0.08, 0.12);
+            if (abs(sd.y - 12.2) < 0.7 && abs(sd.x) <= 27.0 && mod(sd.x + 27.0, 4.5) < 1.1) {
+                col = vec3(1.38, 1.12, 0.54) * (0.85 + 0.15 * sin(iTime * 3.0 + sd.x));
+            }
         }
         // Steep snow-covered gable roof
         if (sd.y > 17.5 && sd.y <= 32.0 && abs(sd.x) <= (30.5 - (sd.y - 17.5) * 2.0)) {
@@ -196,6 +201,14 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                                        + exp(-length(pix - vec2(lamp2.x, platY)) / 22.0)
                                        + exp(-length(pix - vec2(lamp3.x, platY)) / 22.0)) * 0.42 * flick;
         col += vec3(1.00, 0.60, 0.18) * exp(-length(pix - vec2(stationBase.x, platY)) / 36.0) * 0.28;
+    }
+
+    // Vintage Wooden Railroad Crossing "X" Sign near left side of platform!
+    vec2 rxBase = floor(vec2(grid.x * 0.10 + mx * 3.0, platY));
+    vec2 rxd = pix - rxBase;
+    if (abs(rxd.x) < 0.7 && rxd.y >= 0.0 && rxd.y <= 14.0) col = vec3(0.56, 0.56, 0.62);
+    if (rxd.y >= 9.5 && rxd.y <= 15.5 && (abs(rxd.x - (rxd.y - 12.5)) < 0.75 || abs(rxd.x + (rxd.y - 12.5)) < 0.75)) {
+        col = vec3(0.88, 0.88, 0.92);
     }
 
     // 3 Vintage Victorian Iron Platform Lamps!

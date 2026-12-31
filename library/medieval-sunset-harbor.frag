@@ -88,10 +88,21 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             if (cl > 0.16 || stipple2(pix) < (cl - 0.08) * 12.0) col = cCol;
         }
 
-        // Distant coastal headland behind left horizon
+        // Distant coastal headland behind left horizon + tiny distant lighthouse blinking!
         if (uv.x < 0.38) {
             float hL = 16.0 * smoothstep(0.36, 0.04, uv.x) + vnoise(vec2(uv.x * 16.0, 1.4)) * 4.0;
             if (pix.y < seaY + hL) col = vec3(0.24, 0.14, 0.24);
+        }
+        vec2 farLh = floor(vec2(grid.x * 0.08, seaY + 21.0));
+        if (abs(pix.x - farLh.x) < 1.0 && pix.y >= seaY + 13.0 && pix.y <= farLh.y) col = vec3(0.32, 0.22, 0.28);
+        float lhB = 0.5 + 0.5 * sin(iTime * 2.2);
+        if (length(pix - farLh) < 1.1) col = vec3(1.32, 1.02, 0.48) * (0.4 + 0.6 * lhB);
+        col += vec3(1.05, 0.72, 0.28) * exp(-length(pix - farLh) / 8.0) * 0.28 * lhB;
+
+        // Early evening stars emerging in the deep indigo upper twilight sky!
+        if (gy > 0.68) {
+            float hs = hash12(pix + vec2(19.3, 47.7));
+            if (hs > 0.990) col = max(col, vec3(1.00, 0.95, 0.86) * smoothstep(0.68, 0.95, gy));
         }
 
         // Flock of circling harbor seagulls
@@ -167,6 +178,15 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                 }
             } else if (hd.y > 11.0 && hd.y <= 18.0 && abs(hd.x) <= (hw + 2.0 - (hd.y - 11.0) * 1.8)) {
                 col = (hd.x < 0.0) ? vec3(0.76, 0.26, 0.20) : vec3(0.42, 0.12, 0.16);
+            }
+            // Smoking cottage chimneys on cottages 1 & 3
+            if (abs(hd.x - (hw * 0.5)) < 1.1 && hd.y >= 13.0 && hd.y <= 19.0) col = vec3(0.24, 0.16, 0.20);
+        }
+        if (hd.y > 19.0 && hd.y < 32.0 && (i == 1 || i == 3)) {
+            float sy = hd.y - 19.0;
+            float sx = hw * 0.5 + sy * 0.28 + sin(sy * 0.5 - iTime * 1.4 + float(i)) * 1.2;
+            if (abs(hd.x - sx) < 1.2 && hash12(vec2(floor(sy - iTime * 2.2), float(i) + 3.1)) > 0.40) {
+                col = mix(col, vec3(0.86, 0.68, 0.62), (1.0 - sy / 13.0) * 0.46);
             }
         }
     }

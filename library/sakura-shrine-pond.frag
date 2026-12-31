@@ -330,7 +330,28 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (sakura > 0.20 || stipple2(pix) < (sakura - 0.12) * 12.0) col = pCol;
     }
 
-    // 26 Gently drifting pink sakura blossom petals falling diagonally in the night breeze!
+    // --- 26 Gently drifting pink sakura blossom petals falling diagonally in the night breeze! ---
+    // Plus a delicate curved crimson arched drum bridge on the right leading up to the pagoda bank!
+    vec2 brC = floor(vec2(grid.x * 0.46 + mx * 4.0, waterY + 2.0));
+    vec2 bdr = pix - brC;
+    if (abs(bdr.x) <= 20.0 && bdr.y >= -1.0 && bdr.y <= 14.0) {
+        float arch = 7.5 - (bdr.x * bdr.x) / 56.0;
+        if (bdr.y >= arch - 1.4 && bdr.y <= arch + 0.8) col = vec3(0.78, 0.18, 0.22); // arched deck
+        if (bdr.y >= arch + 0.8 && bdr.y <= arch + 3.6 && (mod(bdr.x + 20.0, 6.0) < 1.2 || abs(bdr.y - (arch + 3.4)) < 0.6)) {
+            col = vec3(0.92, 0.22, 0.24); // vermilion railing
+        }
+    }
+
+    // Two cozy floating paper sky-lanterns rising softly above Mount Fuji!
+    for (int sl = 0; sl < 2; ++sl) {
+        float fsl = float(sl);
+        float lp = fract(iTime * (0.015 + fsl * 0.004) + fsl * 0.48 + 0.25);
+        vec2 lanP = floor(vec2(grid.x * (0.48 + fsl * 0.09) + sin(iTime * 0.6 + fsl * 2.0) * 4.0, waterY + 36.0 + lp * 78.0));
+        float ld = length(pix - lanP);
+        if (ld < 1.2) col = vec3(1.28, 0.84, 0.38);
+        else if (ld < 6.5) col += vec3(1.00, 0.54, 0.18) * exp(-ld / 2.6) * 0.26 * sin(lp * PI);
+    }
+
     for (int pt = 0; pt < 26; ++pt) {
         float fpt = float(pt);
         vec2 sd = hash22(vec2(fpt * 9.1, fpt * 17.7));

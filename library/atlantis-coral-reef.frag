@@ -100,10 +100,37 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             col = vec3(0.32, 0.56, 0.62);
         }
     }
-    // Marble architrave beam resting across columns 0-1
+    // Marble architrave beam + glowing floating Atlantean Energy Orb between columns 0-1!
     float beamY = floor(grid.y * 0.16 + 70.0);
     if (pix.x >= grid.x * 0.30 + mx * 3.0 && pix.x <= grid.x * 0.46 + mx * 3.0 && pix.y >= beamY && pix.y <= beamY + 5.0) {
         col = (pix.y > beamY + 3.2) ? vec3(0.36, 0.66, 0.72) : vec3(0.16, 0.34, 0.42);
+    }
+    vec2 orbPos = floor(vec2(grid.x * 0.38 + mx * 3.0, beamY - 22.0 + sin(iTime * 1.7) * 2.2));
+    float orbD = length(pix - orbPos);
+    float orbPulse = 0.85 + 0.15 * sin(iTime * 2.6);
+    col += vec3(0.22, 0.96, 1.12) * exp(-orbD / 14.0) * 0.42 * orbPulse;
+    if (orbD < 3.6) col = mix(vec3(0.32, 1.12, 1.24), vec3(1.22, 1.32, 1.34), smoothstep(3.6, 0.8, orbD));
+
+    // Tiny swimming pixel Sea Turtle gliding gracefully in upper-right water!
+    vec2 tPos = floor(vec2(grid.x * 0.86 - mod(iTime * 4.2 + 20.0, grid.x * 0.95), grid.y * 0.56 + sin(iTime * 0.9) * 3.5));
+    vec2 td = pix - tPos;
+    if (abs(td.x) < 10.0 && abs(td.y) < 6.0) {
+        bool shell = (length(vec2(td.x * 0.72, (td.y - 0.5) * 1.2)) < 3.6 && td.y >= -0.5);
+        bool headT = (length(td - vec2(-4.8, 0.2)) < 1.5);
+        float flip = sin(iTime * 2.8) * 1.1;
+        bool fFlip = (abs(td.x + 1.8) < 1.4 && abs(td.y - (-2.0 + flip)) < 1.0);
+        bool bFlip = (abs(td.x - 2.8) < 1.2 && abs(td.y + 1.2) < 0.9);
+        if (shell) col = (td.y > 1.2) ? vec3(0.24, 0.56, 0.44) : vec3(0.10, 0.30, 0.28);
+        else if (headT || fFlip || bFlip) col = vec3(0.28, 0.62, 0.48);
+    }
+
+    // Scattered sunken rubble blocks & ancient stone steps along the seabed
+    for (int rb = 0; rb < 5; ++rb) {
+        float rx = grid.x * (0.35 + float(rb) * 0.085) + mx * 3.0;
+        float ry = grid.y * (0.16 + sin((0.35 + float(rb) * 0.085) * 5.2 + 0.8) * 0.03);
+        if (abs(pix.x - rx) < (3.0 + mod(float(rb), 2.0) * 1.5) && pix.y >= ry - 1.0 && pix.y <= ry + 2.8) {
+            col = (pix.y > ry + 1.6) ? vec3(0.28, 0.50, 0.56) : vec3(0.12, 0.26, 0.34);
+        }
     }
 
     // 3) Swaying Kelp Forests & Vibrant Foreground Coral Reef!

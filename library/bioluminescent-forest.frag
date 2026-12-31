@@ -85,16 +85,32 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         col += vec3(0.18, 0.42, 0.56) * rMask * (0.22 + 0.06 * sin(iTime * 0.5 + fr * 2.1));
     }
 
-    // Mossy cliff ledge framing the enchanted forest waterfall so it pours naturally off stone!
+    // Natural jagged mossy cliff behind the waterfall + glowing cyan crystal veins!
     float wfX = floor(grid.x * 0.52 + mx * 2.0);
     float ledgeY = floor(grid.y * 0.56);
-    float ledgeH = ledgeY * smoothstep(54.0, 20.0, abs(pix.x - wfX));
-    if (pix.y >= waterY && pix.y < ledgeH) {
-        col = (pix.y > ledgeH - 3.5) ? vec3(0.06, 0.20, 0.18) : vec3(0.018, 0.042, 0.068);
+    float cliffHalfW = 28.0 + (grid.y - pix.y) * 0.18 + vnoise(vec2(pix.y * 0.22, 3.7)) * 10.0;
+    float cliffTopCurve = ledgeY + (vnoise(vec2(pix.x * 0.16, 1.9)) - 0.5) * 6.0;
+    if (pix.y >= waterY && pix.y < cliffTopCurve && abs(pix.x - wfX) < cliffHalfW) {
+        float cr = vnoise(pix * 0.28);
+        vec3 rock = mix(vec3(0.015, 0.036, 0.058), vec3(0.032, 0.072, 0.095), cr);
+        if (pix.y > cliffTopCurve - 3.5) rock = vec3(0.07, 0.24, 0.20); // lush mossy ledge rim!
+        // Subtle glowing turquoise crystal vein peeking out beside the waterfall
+        if (abs(pix.x - (wfX - 16.0)) < 1.6 && pix.y > waterY + 18.0 && pix.y < waterY + 26.0) {
+            rock = vec3(0.32, 1.12, 1.16) * breath;
+        }
+        if (abs(pix.x - (wfX + 18.0)) < 1.4 && pix.y > waterY + 24.0 && pix.y < waterY + 30.0) {
+            rock = vec3(0.78, 0.42, 1.18) * breath;
+        }
+        col = rock;
     }
     if (pix.y >= waterY && pix.y < ledgeY && abs(pix.x - wfX) < 5.5) {
         float flow = vnoise(vec2(pix.x * 0.45, pix.y * 0.28 + iTime * 5.5));
         col = mix(vec3(0.08, 0.36, 0.52), vec3(0.56, 0.98, 1.05), flow * 0.72 + (1.0 - abs(pix.x - wfX) / 5.5) * 0.28);
+    }
+    // Misty glowing foam spray at the waterfall plunge pool
+    float wfMistD = length((pix - vec2(wfX, waterY + 2.0)) * vec2(0.7, 1.8));
+    if (wfMistD < 12.0 && pix.y >= waterY - 1.0) {
+        col += vec3(0.24, 0.76, 0.88) * exp(-wfMistD / 5.5) * 0.42;
     }
 
     // Mid mossy forest ground & shimmering bioluminescent pond
@@ -143,10 +159,36 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
     }
 
-    // Lush overhanging dark forest canopy framing the top edge
+    // Lush overhanging dark forest canopy + glowing hanging vines framing the top edge!
     float canY = grid.y * (0.86 + sin(uv.x * 11.0) * 0.045 + vnoise(vec2(uv.x * 16.0, 2.1)) * 0.05);
     if (pix.y > canY) {
         col = (pix.y < canY + 4.0) ? vec3(0.045, 0.145, 0.165) : vec3(0.012, 0.032, 0.048);
+    }
+    for (int vi = 0; vi < 8; ++vi) {
+        float fv = float(vi);
+        float vx = grid.x * (0.10 + fv * 0.115) + mx * 2.0;
+        float vTop = grid.y * (0.86 + sin((0.10 + fv * 0.115) * 11.0) * 0.045);
+        float vLen = 18.0 + hash11(fv * 9.3) * 28.0;
+        if (pix.y <= vTop && pix.y >= vTop - vLen) {
+            float drop = vTop - pix.y;
+            float swV = sin(iTime * 1.1 + fv * 1.7 + drop * 0.12) * (0.8 + drop * 0.06);
+            if (abs(pix.x - (vx + swV)) < 0.65) {
+                bool glowBud = (mod(drop, 9.0) < 1.8 && drop > 5.0);
+                col = glowBud ? ((mod(fv, 2.0) < 0.5) ? vec3(0.32, 1.12, 1.08) : vec3(0.92, 0.52, 1.18))
+                              : vec3(0.04, 0.16, 0.14);
+            }
+        }
+    }
+    // Warm tiny fairy lantern tucked inside a hollow of the giant left tree trunk!
+    vec2 hollowPos = floor(vec2(grid.x * 0.07 + mx * 4.5, waterY + 26.0));
+    if (length(pix - hollowPos) < 2.4) col = vec3(1.38, 1.06, 0.48) * breath;
+    col += vec3(1.05, 0.68, 0.22) * exp(-length(pix - hollowPos) / 10.5) * 0.34;
+
+    // Delicate forest ferns lining the mossy left & right banks
+    if (pix.y >= groundY - 0.5 && pix.y < groundY + 4.5 && (uv.x < 0.33 || uv.x > 0.68)) {
+        if (hash11(floor(pix.x + sin(iTime * 1.2 + pix.x * 0.2) * 0.5)) > 0.62) {
+            col = vec3(0.07, 0.26, 0.22);
+        }
     }
 
     // Glowing Giant Bioluminescent Mushrooms (cyan, turquoise & amethyst) casting GI pools!
