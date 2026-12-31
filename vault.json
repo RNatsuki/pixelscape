@@ -1,6 +1,22 @@
 {
-  "activeId": "sermon-on-the-mount",
+  "activeId": "the-empty-tomb",
   "shaders": [
+    {
+      "id": "the-transfiguration",
+      "name": "La Transfiguración (Monte Tabor)",
+      "description": "Crepúsculo estrellado en la cima del Monte Tabor sobre el Valle de Jezreel: Jesús vestido de blanco resplandeciente, Moisés con las Tablas de la Ley, Elías, la nube luminosa con rayos y ecos de luz, y Pedro, Santiago y Juan arrodillados.",
+      "file": "library/the-transfiguration.frag",
+      "thumbnail": "thumbnails/the-transfiguration.png",
+      "fps": 24,
+      "speed": 0.80,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "sacred",
+        "mountain"
+      ]
+    },
     {
       "id": "jesus-walking-on-water",
       "name": "Jesús Caminando sobre el Agua",
