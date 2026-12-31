@@ -155,39 +155,50 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             }
         }
     } else {
-        // 2) Storm-Tossed Sea of Galilee (Rolling Perspective Waves + Calm Glassy Circle Under Jesus)
+        // 2) Professional Moody Storm-Tossed Sea of Galilee (Perspective Rolling Swells + Calm Zone)
         float wy = (seaY - pix.y) / max(1.0, seaY);
         float row = floor(pix.y);
-        // Calmness factor around Jesus' feet (silences the storm waves right beneath Him!)
+        // Perspective depth mapping so foreground swells are broader & distant swells compress cleanly
+        float perspY = 1.0 / (wy + 0.14);
         float jWaterDist = length((pix - jesusPos) * vec2(0.55, 1.55));
-        float calm = exp(-pow(jWaterDist / 26.0, 2.0));
+        float calm = exp(-pow(jWaterDist / 28.0, 2.0));
 
-        float swell = sin(pix.x * 0.045 + row * 0.55 - iTime * 2.8) * (1.0 - calm * 0.85);
-        float ripple = sin(row * 1.8 + iTime * 3.2 + hash11(row) * 8.0) * 0.5 + 0.5;
-        vec3 seaCol = mix(vec3(0.06, 0.14, 0.25), vec3(0.03, 0.08, 0.16), wy);
+        // Layered horizontal rolling ocean swells advancing toward the viewer in perspective
+        float wavePhase = perspY * 2.4 + sin(pix.x * 0.032 + iTime * 0.45) * 1.3 + (vnoise(vec2(pix.x * 0.04, perspY * 0.25)) - 0.5) * 1.6 - iTime * 3.0;
+        float swell = (sin(wavePhase) * 0.68 + sin(wavePhase * 2.0 + pix.x * 0.045) * 0.32) * (1.0 - calm * 0.92);
 
-        // Rolling storm wave crests with cyan-white foam caps
-        if (swell > 0.58 && ripple > 0.42) {
-            seaCol = mix(seaCol, vec3(0.24, 0.44, 0.58), 0.58);
-            if (swell > 0.82) seaCol = mix(seaCol, vec3(0.76, 0.86, 0.94), 0.62);
-        }
+        // Deep moody midnight-indigo & slate-teal ocean base
+        vec3 seaDeep   = mix(vec3(0.045, 0.095, 0.18), vec3(0.022, 0.048, 0.105), wy);
+        vec3 seaCrest  = mix(vec3(0.085, 0.165, 0.27), vec3(0.055, 0.115, 0.20), wy);
+        vec3 seaTrough = vec3(0.016, 0.032, 0.075);
 
-        // Lightning reflection shimmer across dark waves
-        seaCol += vec3(0.26, 0.34, 0.58) * (flashL + flashR) * 0.35 * ripple;
+        vec3 seaCol = mix(seaDeep, seaCrest, smoothstep(-0.15, 0.55, swell));
+        seaCol = mix(seaCol, seaTrough, smoothstep(0.0, -0.70, swell) * 0.75);
 
-        // Warm golden mirror reflection beneath Jesus
-        float jRef = exp(-abs(pix.x - jesusPos.x) / (12.0 + wy * 14.0)) * smoothstep(26.0, 0.0, abs(pix.y - jesusPos.y));
-        seaCol = mix(seaCol, vec3(0.86, 0.76, 0.50), jRef * 0.52);
+        // Subtle, sparse seafoam only along the highest horizontal wave-crest lips
+        float foamMask = smoothstep(0.74, 0.96, swell) * (0.45 + 0.55 * vnoise(vec2(pix.x * 0.16, row * 0.5 + iTime)));
+        seaCol = mix(seaCol, vec3(0.24, 0.38, 0.50), foamMask * 0.48);
+        if (foamMask > 0.76) seaCol = mix(seaCol, vec3(0.46, 0.58, 0.70), 0.36);
+
+        // Soft distant horizon storm mist blending sky into dark ocean
+        seaCol = mix(seaCol, vec3(0.09, 0.13, 0.23), exp(-(seaY - pix.y) / 6.0) * 0.45);
+
+        // Subtle lightning sheen across wave crests
+        seaCol += vec3(0.18, 0.25, 0.48) * (flashL + flashR) * 0.35 * smoothstep(0.1, 0.8, swell);
+
+        // Calm golden mirror reflection beneath Jesus
+        float jRef = exp(-abs(pix.x - jesusPos.x) / (11.0 + wy * 12.0)) * smoothstep(26.0, 0.0, abs(pix.y - jesusPos.y));
+        seaCol = mix(seaCol, vec3(0.84, 0.74, 0.48), jRef * 0.50);
 
         // Concentric calm golden ripples radiating softly around Jesus' feet
         if (jWaterDist < 24.0) {
             float jWave = sin(jWaterDist * 1.15 - iTime * 2.2) * exp(-jWaterDist / 16.0);
-            if (jWave > 0.38) seaCol += vec3(0.54, 0.48, 0.32);
+            if (jWave > 0.38) seaCol += vec3(0.52, 0.46, 0.30);
         }
 
-        // Warm amber oil-lantern reflection dancing on waves below the fishing boat
+        // Warm amber oil-lantern reflection dancing softly on the dark swell below the fishing boat
         float bRef = exp(-length((pix - (boatPos + vec2(-6.0, -4.0))) * vec2(0.7, 1.4)) / 18.0);
-        if (ripple > 0.45) seaCol += vec3(0.92, 0.50, 0.16) * bRef * 0.45;
+        seaCol += vec3(0.88, 0.48, 0.16) * bRef * (0.28 + 0.24 * smoothstep(-0.2, 0.6, swell));
 
         col = seaCol;
     }
@@ -280,10 +291,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         col = mix(col, vec3(0.58, 0.68, 0.86), 0.34);
     }
 
-    // Tiny raindrop splash dots hitting the dark foreground water
+    // Subtle soft raindrop ripples on water (never bright white confetti!)
     if (pix.y < seaY - 4.0) {
         float spH = hash12(floor(vec2(pix.x * 0.5, pix.y * 0.5)) + floor(iTime * 7.0));
-        if (spH > 0.994) col = mix(col, vec3(0.82, 0.90, 0.98), 0.65);
+        if (spH > 0.997) col = mix(col, vec3(0.32, 0.46, 0.62), 0.45);
     }
 
     float vig = 1.0 - smoothstep(0.46, 0.98, length((uv - 0.5) * vec2(1.04, 0.92)));
