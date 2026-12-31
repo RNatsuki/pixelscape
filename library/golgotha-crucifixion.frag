@@ -565,31 +565,60 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
     }
 
-    // Rock-cut garden tomb & rolled circular stone nestled halfway down the background right hill
+    // Rock-cut garden tomb organically carved into the slope halfway down the background right hill
     vec2 bgTomb = floor(vec2(grid.x * 0.915, midHillH(grid.x * 0.915 + mx * 6.0, grid.y) - 12.0));
     // Winding dusty footpath descending gently from the tomb doorway along the lower hillside
-    if (pix.y < bgTomb.y + 1.0 && pix.y > bgTomb.y - 20.0 && pix.x > grid.x * 0.72 && pix.x < bgTomb.x + 12.0) {
+    if (pix.y < bgTomb.y + 0.5 && pix.y > bgTomb.y - 20.0 && pix.x > grid.x * 0.72 && pix.x < bgTomb.x + 12.0) {
         float pk = clamp((bgTomb.y - pix.y) / 20.0, 0.0, 1.0);
         float pCenter = bgTomb.x - pk * 28.0 + sin(pk * 5.0) * 4.5;
         float pd = abs(pix.x - pCenter);
-        float pHalfW = mix(1.3, 2.5, pk);
+        float pHalfW = mix(1.5, 2.5, pk);
         if (pd < pHalfW && pix.y < midHillH(pix.x + mx * 6.0, grid.y)) {
-            col = mix(col, vec3(0.32, 0.21, 0.19), smoothstep(pHalfW, 0.4, pd) * 0.65);
+            col = mix(col, vec3(0.28, 0.19, 0.18), smoothstep(pHalfW, 0.4, pd) * 0.62);
         }
     }
     vec2 btp = pix - bgTomb;
-    if (length((btp - vec2(0.0, 2.0)) * vec2(0.75, 0.90)) < 6.8 && btp.y >= -2.5) {
-        col = btp.y > 6.5 ? vec3(0.42, 0.24, 0.18) : (btp.y > 3.2 ? vec3(0.24, 0.14, 0.15) : vec3(0.14, 0.085, 0.11));
+    // Soft contact ground shadow beneath the rock-cut cliff & stone
+    if (abs(btp.x - 1.5) < 11.5 && abs(btp.y + 2.4) < 1.8) {
+        col *= 0.62;
     }
-    // Dark arched doorway on the background tomb
-    if ((abs(btp.x) <= 2.6 && btp.y >= -2.0 && btp.y <= 2.0) || (length(btp - vec2(0.0, 2.0)) <= 2.6 && btp.y >= 1.6)) {
+    // Irregular organic limestone cliff face blending smoothly into the hillside
+    float cliffNoise = (vnoise(btp * 0.48 + vec2(3.7, 1.9)) - 0.5) * 2.2;
+    float cliffD = length((btp - vec2(0.0, 1.2)) * vec2(0.58, 0.96)) + cliffNoise;
+    if (cliffD < 7.2 && btp.y >= -2.5) {
+        float strata = vnoise(vec2(btp.x * 0.35, btp.y * 0.9)) * 0.05;
+        float fade = smoothstep(7.2, 4.2, cliffD);
+        vec3 rockBase = btp.y > 4.2 ? vec3(0.26, 0.16, 0.16) : vec3(0.15, 0.095, 0.125);
+        rockBase += vec3(strata, strata * 0.7, strata * 0.5);
+        // Subtle vertical chisel edge right around the tomb doorway recess
+        if (abs(btp.x) < 4.4 && btp.y > -2.2 && btp.y < 3.6) rockBase *= 0.82;
+        col = mix(col, rockBase, fade);
+    }
+    // Dark recessed stone groove / rolling track in front of entrance
+    if (btp.x >= -3.5 && btp.x <= 8.0 && btp.y >= -2.5 && btp.y <= -1.2) {
+        col = vec3(0.075, 0.048, 0.078);
+    }
+    // Small arched doorway carved cleanly into the rock face
+    if ((abs(btp.x) <= 2.4 && btp.y >= -1.8 && btp.y <= 1.8) || (length(btp - vec2(0.0, 1.8)) <= 2.4 && btp.y >= 1.5)) {
         col = vec3(0.025, 0.018, 0.04);
     }
-    // Distinct circular millstone rolled beside the tomb entrance
-    vec2 bgStone = bgTomb + vec2(5.8, 1.0);
+    // Weathered limestone shrubs / creeping moss framing the top-left & top-right edges of the tomb
+    if (length(btp - vec2(-5.4, 3.8)) < 2.2 || length(btp - vec2(4.8, 4.0)) < 1.9 ||
+        length(btp - vec2(-2.2, 5.2)) < 1.6) {
+        col = vec3(0.07, 0.05, 0.085);
+    }
+    // Distinct circular millstone sitting inside its recessed groove beside the doorway
+    vec2 bgStone = bgTomb + vec2(5.6, 0.6);
     float bsD = length(pix - bgStone);
-    if (bsD <= 3.3) {
-        col = bsD > 2.3 ? vec3(0.40, 0.25, 0.19) : vec3(0.18, 0.11, 0.125);
+    if (bsD <= 3.1) {
+        float stRim = smoothstep(1.8, 3.0, bsD);
+        float stTex = (vnoise(pix * 0.9) - 0.5) * 0.04;
+        col = mix(vec3(0.16, 0.10, 0.125), vec3(0.32, 0.20, 0.18), stRim * 0.78) + vec3(stTex);
+    }
+    // Tiny scattered threshold stones where the path meets the tomb
+    if ((abs(btp.x + 3.2) < 0.7 && abs(btp.y + 2.6) < 0.7) ||
+        (abs(btp.x - 1.2) < 0.7 && abs(btp.y + 2.9) < 0.7)) {
+        col = vec3(0.24, 0.16, 0.15);
     }
     // Distant tiny torch procession walking slowly along valley slope
     for (int i = 0; i < 3; ++i) {
