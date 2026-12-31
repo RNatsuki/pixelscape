@@ -93,12 +93,14 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             col = mix(vec3(1.24, 0.98, 0.52), vec3(1.36, 1.28, 0.96), smoothstep(sunR, 2.0, sd));
         }
 
-        // Two parallax layers of golden morning clouds
+        // Two parallax layers of golden morning clouds + closer slow drifting upper-left cloud
         float wrapW = grid.x + 170.0;
         vec2 c1 = vec2(mod(grid.x * 0.18 + iTime * 1.4, wrapW) - 85.0, grid.y * 0.78);
         vec2 c2 = vec2(mod(grid.x * 0.66 + iTime * 1.1, wrapW) - 85.0, grid.y * 0.84);
         vec2 c3 = vec2(mod(grid.x * 0.88 + iTime * 1.8, wrapW) - 85.0, grid.y * 0.68);
-        float cl = max(morningCloud(pix, c1, 1.45), max(morningCloud(pix, c2, 1.35), morningCloud(pix, c3, 1.15)));
+        vec2 c4 = vec2(mod(grid.x * 0.08 + iTime * 0.7, wrapW) - 85.0, grid.y * 0.90);
+        float cl = max(max(morningCloud(pix, c1, 1.45), morningCloud(pix, c2, 1.35)),
+                       max(morningCloud(pix, c3, 1.15), morningCloud(pix, c4, 1.65)));
         if (cl > 0.08) {
             vec3 cCol = cl > 0.52 ? vec3(0.96, 0.86, 0.78) : (cl > 0.24 ? vec3(1.06, 0.82, 0.62) : vec3(1.18, 0.96, 0.64));
             if (cl > 0.16 || stipple2(pix) < (cl - 0.08) * 12.0) col = cCol;
@@ -112,7 +114,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             col = hCol;
         }
 
-        // Soaring white doves ("birds of the air")
+        // Soaring white doves ("birds of the air") + 3 gulls circling above the net-casting boat
         for (int i = 0; i < 6; ++i) {
             float fi = float(i);
             float bx = mod(grid.x * (0.12 + fi * 0.16) + iTime * (4.0 + fi * 0.6), grid.x + 60.0) - 30.0;
@@ -120,6 +122,14 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             vec2 bp = pix - floor(vec2(bx, by));
             float flap = sin(iTime * 6.8 + fi * 1.9) > 0.0 ? 0.65 : -0.3;
             if (abs(bp.x) <= 2.2 && abs(bp.y - abs(bp.x) * flap) < 0.65) col = vec3(1.14, 1.08, 0.96);
+        }
+        for (int g = 0; g < 3; ++g) {
+            float fg = float(g);
+            float gx = grid.x * 0.24 + cos(iTime * 0.95 + fg * 2.1) * (10.0 + fg * 3.0);
+            float gy = seaY + 12.0 + sin(iTime * 1.3 + fg * 2.1) * 3.5;
+            vec2 gp = pix - floor(vec2(gx, gy));
+            float gf = sin(iTime * 7.6 + fg * 2.0) > 0.0 ? 0.6 : -0.3;
+            if (abs(gp.x) <= 1.8 && abs(gp.y - abs(gp.x) * gf) < 0.55) col = vec3(1.16, 1.12, 1.00);
         }
     } else {
         // 2) Rich Shimmering Sea of Galilee (Reflections, Multi-Band Sun Path, Scanline Glints)
@@ -268,11 +278,20 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // Distant whitewashed Galilee hillside village (Capernaum) with pier, moored boat & chimney smoke
     float vL = floor(grid.x * 0.04);
     float vBase = seaY - 2.0;
-    // Wooden harbor pier stretching onto the lake
+    // Wooden harbor pier stretching onto the lake + moored skiff & shoreline campfire
     if (pix.x >= vL + 26.0 && pix.x <= vL + 42.0 && abs(pix.y - (vBase - 1.5)) < 1.0) col = vec3(0.32, 0.20, 0.12);
     for (int p = 0; p < 3; ++p) {
         if (abs(pix.x - (vL + 29.0 + float(p) * 5.0)) < 0.7 && pix.y >= vBase - 4.5 && pix.y <= vBase - 1.5) col = vec3(0.22, 0.14, 0.09);
     }
+    // Small moored wooden skiff bobbing beside the pier with tiny fisherman figure
+    vec2 skiffP = floor(vec2(vL + 44.0, vBase - 4.5 + sin(iTime * 2.0) * 0.4));
+    if (abs(pix.x - skiffP.x) <= 3.5 && abs(pix.y - skiffP.y) < 1.0) col = vec3(0.28, 0.16, 0.10);
+    if (abs(pix.x - skiffP.x) < 0.8 && pix.y > skiffP.y && pix.y <= skiffP.y + 2.4) col = vec3(0.42, 0.28, 0.20);
+    // Warm shoreline campfire right next to the pier
+    vec2 shoreFire = floor(vec2(vL + 24.5, vBase - 3.5));
+    float sfFlk = 0.82 + 0.18 * sin(iTime * 8.4);
+    if (length(pix - shoreFire) < 1.2) col = vec3(1.30, 0.84, 0.30) * sfFlk;
+    col += vec3(1.12, 0.56, 0.16) * exp(-length(pix - shoreFire) / 6.5) * 0.30 * sfFlk;
     if (pix.x >= vL && pix.x <= vL + 28.0 && pix.y >= vBase && pix.y <= vBase + 12.0) {
         float lx = mod(pix.x - vL, 9.0);
         float rh = vBase + 5.5 + hash11(floor((pix.x - vL) / 9.0)) * 3.0;
@@ -369,10 +388,20 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         vec2 amp = floor(vec2(grid.x * 0.56, mountH(grid, grid.x * 0.56) - 17.5));
         if (length((pix - amp) * vec2(1.15, 0.85)) < 2.2) gCol = vec3(0.62, 0.32, 0.20);
 
-        // Flat limestone bench tucked beneath the ancient right olive tree
+        // Flat limestone bench tucked beneath the ancient right olive tree + soft dappled tree shadow
+        vec2 olShC = floor(vec2(grid.x * 0.86, mountH(grid, grid.x * 0.87) - 6.0));
+        if (length((pix - olShC) * vec2(0.45, 1.4)) < 12.0) gCol *= 0.76;
         vec2 benC = floor(vec2(grid.x * 0.825, mountH(grid, grid.x * 0.825) - 8.0));
         if (abs(pix.x - benC.x) <= 5.5 && pix.y >= benC.y && pix.y <= benC.y + 2.6) {
             gCol = pix.y > benC.y + 1.2 ? vec3(0.60, 0.52, 0.42) : vec3(0.32, 0.26, 0.24);
+        }
+
+        // Grazing sheep on the lower-left grassy slope near the stone terrace wall
+        for (int sh = 0; sh < 4; ++sh) {
+            float sf = float(sh);
+            float sx = grid.x * (0.19 + sf * 0.032) + sin(iTime * 0.35 + sf * 1.9) * 1.2;
+            float sy = mountH(grid, sx) - 24.0 - mod(sf, 2.0) * 4.0;
+            if (length((pix - floor(vec2(sx, sy))) * vec2(0.75, 1.25)) < 1.5) gCol = vec3(0.92, 0.88, 0.78);
         }
 
         // Golden sunrise rim along upper crest
@@ -427,20 +456,47 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
     }
 
-    // 6) Gnarled Ancient Olive Tree Framing the Right Side + Drifting Leaves
-    vec2 olBase = floor(vec2(grid.x * 0.87, mountH(grid, grid.x * 0.87) - 2.0));
+    // Young boy carrying the basket of 5 loaves & 2 fish walking up the footpath toward the crowd
+    float boyU = 0.62;
+    float boyY = floor(mountH(grid, grid.x * 0.30) * boyU);
+    float boyX = floor(grid.x * (0.14 + 0.26 * pow(boyU, 0.92)) + sin(boyY * 0.10) * 6.0);
+    vec2 boyP = pix - vec2(boyX, boyY);
+    if (abs(boyP.x) <= 1.8 && boyP.y >= 0.0 && boyP.y <= 5.0) col = vec3(0.46, 0.54, 0.28);
+    if (length(boyP - vec2(0.0, 6.2)) <= 1.35) col = vec3(0.76, 0.56, 0.42);
+    if (length((boyP - vec2(2.2, 3.6)) * vec2(0.85, 1.15)) < 1.55) col = vec3(0.68, 0.48, 0.26);
+
+    // 6) Detailed Gnarled Ancient Olive Tree Framing the Right Side (Roots, Forked Limbs, 3-Tone Crown)
+    vec2 olBase = floor(vec2(grid.x * 0.87, mountH(grid, grid.x * 0.87) - 3.0));
     vec2 op = pix - olBase;
     float oSway = sin(iTime * 1.2) * 1.1;
-    if (op.y >= 0.0 && op.y <= 28.0 && abs(op.x - sin(op.y * 0.16) * 2.5) <= mix(4.2, 2.2, op.y / 28.0)) {
-        col = vec3(0.20, 0.13, 0.09);
+    // Trunk, sunlit bark edge, roots & forked branches
+    if ((op.y >= 0.0 && op.y <= 28.0 && abs(op.x - sin(op.y * 0.16) * 2.5) <= mix(4.6, 2.2, op.y / 28.0)) ||
+        sdSegment(op, vec2(-1.0, 4.0), vec2(-7.5, -1.0)) <= 1.7 ||
+        sdSegment(op, vec2( 1.2, 3.8), vec2( 7.5, -1.0)) <= 1.6 ||
+        sdSegment(op, vec2( 0.0, 21.0), vec2(-11.0 + oSway * 0.4, 29.0)) <= 1.5 ||
+        sdSegment(op, vec2( 0.5, 22.0), vec2( 10.5 + oSway * 0.4, 28.0)) <= 1.4) {
+        col = op.x < 0.2 ? vec3(0.30, 0.20, 0.13) : vec3(0.18, 0.11, 0.08);
     }
-    float canopy = min(length((op - vec2(-12.0 + oSway, 30.0)) * vec2(0.72, 1.05)) - 11.0,
-                   min(length((op - vec2(  2.0 + oSway, 36.0)) * vec2(0.68, 1.02)) - 14.0,
-                       length((op - vec2( 14.0 + oSway, 28.0)) * vec2(0.75, 1.08)) - 10.0));
-    canopy += (vnoise(op * 0.35) - 0.5) * 3.2;
+    float canopy = min(length((op - vec2(-13.0 + oSway, 30.0)) * vec2(0.72, 1.05)) - 12.0,
+                   min(length((op - vec2(  2.0 + oSway, 37.0)) * vec2(0.68, 1.02)) - 15.0,
+                       length((op - vec2( 15.0 + oSway, 29.0)) * vec2(0.75, 1.08)) - 11.0));
+    canopy += (vnoise(op * 0.35) - 0.5) * 3.4;
     if (canopy < 0.0) {
-        float lit = smoothstep(22.0, 42.0, op.y + (vnoise(op * 0.28) - 0.5) * 8.0);
-        col = mix(vec3(0.16, 0.26, 0.15), vec3(0.46, 0.56, 0.30), lit);
+        float lit = smoothstep(22.0, 44.0, op.y + (vnoise(op * 0.28) - 0.5) * 8.0 - op.x * 0.15);
+        col = lit > 0.72 ? vec3(0.48, 0.60, 0.30) : (lit > 0.34 ? vec3(0.28, 0.42, 0.21) : vec3(0.14, 0.24, 0.14));
+    }
+
+    // Framing foreground white Easter lilies & wild thistles in bottom-left & bottom-right corners
+    for (int c = 0; c < 10; ++c) {
+        float fc = float(c);
+        float cx = grid.x * (c < 5 ? (0.02 + fc * 0.022) : (0.89 + (fc - 5.0) * 0.022));
+        float ch = 7.0 + hash11(fc * 4.3) * 7.0;
+        float sw = sin(iTime * 1.9 + cx * 0.2) * 1.1;
+        vec2 cp = pix - vec2(cx, 0.0);
+        if (cp.y >= 0.0 && cp.y <= ch && abs(cp.x - sw * (cp.y / ch)) < 0.7) col = vec3(0.12, 0.28, 0.13);
+        if (length(cp - vec2(sw, ch + 0.8)) < 1.35) {
+            col = mod(fc, 2.0) < 0.5 ? vec3(1.12, 1.08, 0.96) : vec3(0.74, 0.54, 0.88);
+        }
     }
 
     // Swaying scarlet poppies & golden lilies of the field in foreground meadow
