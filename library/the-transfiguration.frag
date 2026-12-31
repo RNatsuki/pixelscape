@@ -188,31 +188,38 @@ vec3 renderLuminousCloud(vec2 pix, vec2 grid, vec2 gloryC, vec3 col) {
         }
     }
 
-    // Layered pixel-art luminous cloud puffs
+    // Layered pixel-art luminous cloud puffs with organic fbm edge sculpting
     float dCloud = min(
-        sdEllipse(cp, vec2(54.0 + breathe, 15.0)),
+        sdEllipse(cp, vec2(48.0 + breathe, 13.5)),
         min(
-            sdEllipse(cp - vec2(-34.0, -3.0), vec2(28.0, 11.5)),
+            sdEllipse(cp - vec2(-32.0, -2.5), vec2(24.0, 10.5)),
             min(
-                sdEllipse(cp - vec2(34.0, -3.0), vec2(28.0, 11.5)),
+                sdEllipse(cp - vec2(32.0, -2.5), vec2(24.0, 10.5)),
                 min(
-                    sdEllipse(cp - vec2(-16.0, 7.0), vec2(24.0, 10.0)),
-                    sdEllipse(cp - vec2(17.0, 7.0), vec2(24.0, 10.0))
+                    sdEllipse(cp - vec2(-15.0, 7.5), vec2(22.0, 9.5)),
+                    sdEllipse(cp - vec2(16.0, 7.5), vec2(22.0, 9.5))
                 )
             )
         )
     );
+    dCloud += (fbm(pix * 0.09 + vec2(iTime * 0.04, 0.0)) - 0.5) * 0.42;
 
     // Outer celestial glow around the cloud
-    float cloudGlow = exp(-max(0.0, dCloud) * 12.0);
+    float cloudGlow = exp(-max(0.0, dCloud) * 8.0);
     col += vec3(1.14, 1.04, 0.78) * cloudGlow * 0.24;
 
     if (dCloud < 0.0) {
-        float cNoise = vnoise(pix * 0.12 + vec2(iTime * 0.08, 0.0));
-        float bottomLit = smoothstep(14.0, -12.0, cp.y);
-        vec3 cloudBase = mix(vec3(0.76, 0.78, 0.94), vec3(1.26, 1.18, 0.96), bottomLit);
-        cloudBase += vec3(0.08 * (cNoise - 0.5));
-        col = mix(col, cloudBase, 0.86);
+        float cl = clamp(-dCloud * 1.4, 0.0, 1.0);
+        float bottomLit = smoothstep(14.0, -10.0, cp.y);
+        vec3 cTop  = vec3(0.72, 0.74, 0.92);
+        vec3 cMid  = vec3(1.04, 1.00, 0.92);
+        vec3 cGold = vec3(1.28, 1.20, 0.94);
+        vec3 cloudBase = cl > 0.55 ? mix(cTop, cGold, bottomLit)
+                       : (cl > 0.25 ? mix(cMid, cGold, bottomLit * 0.85) : cGold);
+        float dither = (bayer4(pix) - 0.5) * 0.14;
+        if (cl > 0.16 || cl + dither > 0.10) {
+            col = mix(col, cloudBase, smoothstep(0.0, 0.28, cl) * 0.88);
+        }
     }
 
     return col;
@@ -335,10 +342,13 @@ vec3 renderMountTaborSummit(vec2 pix, vec2 grid, vec2 gloryC, vec3 col) {
     float strata = vnoise(vec2(pix.x * 0.06, pix.y * 0.22));
     float rough = (vnoise(pix * 0.34) - 0.5) * 0.06;
 
-    // Dark limestone summit rock & highland turf
+    // Dark limestone summit rock & highland turf with chiseled horizontal rock ledges
     vec3 turfCol = mix(vec3(0.14, 0.20, 0.14), vec3(0.08, 0.12, 0.10), smoothstep(0.0, 10.0, depth));
-    vec3 rockCol = mix(vec3(0.16, 0.14, 0.18), vec3(0.07, 0.06, 0.10), smoothstep(6.0, 48.0, depth));
+    vec3 rockCol = mix(vec3(0.18, 0.16, 0.20), vec3(0.08, 0.07, 0.11), smoothstep(6.0, 48.0, depth));
     rockCol *= 0.85 + 0.30 * strata;
+    if (depth > 8.0 && mod(floor(pix.y + sin(pix.x * 0.05) * 2.5), 11.0) < 1.2) {
+        rockCol *= 1.22;
+    }
 
     vec3 ground = depth < 6.5 ? mix(turfCol, rockCol, smoothstep(2.0, 6.5, depth)) : rockCol;
     ground += vec3(rough);
