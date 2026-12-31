@@ -887,9 +887,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         for (int i = 0; i < 20; ++i) {
             if (i >= cnt) break;
             float fi = float(i);
-            float u = 0.18 + (fi / float(max(1, cnt - 1))) * 0.64 + (hash11(fi * 3.1 + rf * 11.7) - 0.5) * 0.03;
+            float groupJitter = sin(fi * 2.1 + rf * 3.7) * 0.018;
+            float u = 0.18 + (fi / float(max(1, cnt - 1))) * 0.64 + groupJitter + (hash11(fi * 3.1 + rf * 11.7) - 0.5) * 0.035;
             float sx = grid.x * u;
-            float sy = mountH(grid, sx) - 8.0 - rf * 10.5 - hash11(fi * 7.3 + rf) * 3.5;
+            float sy = mountH(grid, sx) - 8.0 - rf * 10.5 - hash11(fi * 7.3 + rf) * 4.5;
             vec2 sp = pix - floor(vec2(sx, sy));
             float nod = sin(iTime * 1.3 + fi * 1.7 + rf) * 0.25;
             if (abs(sp.x) <= 2.6 && sp.y >= 0.0 && sp.y <= 5.5) {
@@ -900,6 +901,22 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                 col = pCol;
             }
             if (length(sp - vec2(0.0, 6.8 + nod)) <= 1.6) col = vec3(0.72, 0.52, 0.38);
+        }
+    }
+
+    // Foreground family clusters seated/standing in the lower-center hillside looking up at Jesus
+    for (int fg = 0; fg < 6; ++fg) {
+        float ffg = float(fg);
+        float fx = grid.x * (fg < 3 ? (0.37 + ffg * 0.038) : (0.56 + (ffg - 3.0) * 0.042));
+        float fy = 18.0 + mod(ffg * 5.0, 12.0);
+        vec2 fp = pix - floor(vec2(fx, fy));
+        float nod = sin(iTime * 1.2 + ffg * 2.1) * 0.25;
+        if (abs(fp.x) <= 3.6 && fp.y >= 0.0 && fp.y <= 8.5) {
+            col = mod(ffg, 3.0) < 1.0 ? vec3(0.56, 0.26, 0.22)
+                : (mod(ffg, 3.0) < 2.0 ? vec3(0.28, 0.38, 0.54) : vec3(0.66, 0.48, 0.28));
+        }
+        if (length(fp - vec2(0.0, 10.2 + nod)) <= 2.2) {
+            col = vec3(0.32, 0.22, 0.16);
         }
     }
 
