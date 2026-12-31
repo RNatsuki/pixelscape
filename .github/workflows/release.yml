@@ -27,6 +27,8 @@ jobs:
           python3 -m py_compile pixelscape.py
           python3 -c "import json, pathlib; d=json.loads(pathlib.Path('vault.json').read_text(encoding='utf-8')); assert len(d['shaders'])>=20; assert all(pathlib.Path(s['file']).is_file() and pathlib.Path(s['thumbnail']).is_file() for s in d['shaders']); print('Shaders OK:', len(d['shaders']))"
       - name: Build Linux AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
         run: |
           curl -fsSL -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x /tmp/appimagetool

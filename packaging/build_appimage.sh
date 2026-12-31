@@ -31,7 +31,7 @@ if command -v desktop-file-validate >/dev/null 2>&1; then
 fi
 
 if command -v appimagetool >/dev/null 2>&1; then
-    ARCH=x86_64 appimagetool "$APPDIR" "$OUT_APPIMAGE"
+    APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 appimagetool "$APPDIR" "$OUT_APPIMAGE"
     echo "AppImage creado: $OUT_APPIMAGE"
 else
     echo "AppDir listo en: $APPDIR"
