@@ -617,9 +617,17 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float cir = vnoise(vec2(uv.x * 8.0 - iTime * 0.015, uv.y * 26.0));
         col += vec3(0.86, 0.78, 0.68) * smoothstep(0.64, 0.92, cir) * smoothstep(0.35, 0.75, gy) * 0.14;
 
-        // Soft glowing cloud opening high above the river
+        // Soft glowing cloud opening high above the river + crepuscular voice rays
         float gDist = length((pix - gloryTop) * vec2(0.75, 1.1));
-        col += vec3(1.22, 1.02, 0.62) * exp(-gDist / 58.0) * 0.40;
+        float voiceCycleSky = 0.5 + 0.5 * sin(iTime * 0.55);
+        col += vec3(1.22, 1.02, 0.62) * exp(-gDist / 58.0) * (0.38 + 0.06 * voiceCycleSky);
+        if (pix.y < gloryTop.y + 8.0) {
+            vec2 rayDelta = pix - gloryTop;
+            float rayAng = atan(rayDelta.x, max(1.0, -rayDelta.y));
+            float rayFan = pow(max(0.0, cos(rayAng * 9.0 + sin(iTime * 0.25) * 0.35)), 6.0);
+            float rayMask = exp(-abs(rayAng) * 2.2) * exp(-length(rayDelta) / 96.0);
+            col += vec3(1.18, 1.02, 0.64) * rayFan * rayMask * (0.08 + 0.10 * voiceCycleSky);
+        }
 
         // Two parallax layers of crisp puffy 16-bit cumulus clouds
         float wrapW = grid.x + 180.0;
@@ -772,11 +780,31 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     }
 
     // ------------------------------------------------------------------------
-    // C. Soft Golden Light Shaft, Jesus & John, Dove & Descending Sparkles
+    // C. Soft Golden Light Shaft, Heavenly Voice Echoes, Jesus & John, Dove
     // ------------------------------------------------------------------------
     float dBeam = sdSegment(pix, gloryTop, gloryBot);
     float bPulse = 0.90 + 0.10 * sin(iTime * 1.0);
     col += vec3(1.24, 1.08, 0.66) * exp(-dBeam / 22.0) * 0.28 * bPulse;
+
+    // Traveling glow pulse descending from the parting clouds to the Jordan
+    float travelK = mod(iTime * 0.16, 1.0);
+    vec2 pulsePos = mix(gloryTop, gloryBot, travelK);
+    float pulseGlow = exp(-length((pix - pulsePos) * vec2(0.85, 1.35)) / 18.0) * sin(travelK * PI);
+    col += vec3(1.28, 1.14, 0.72) * pulseGlow * 0.20;
+
+    // Descending concentric light arcs / echoes representing the Voice from Heaven
+    if (pix.y < gloryTop.y && pix.y > horizonY - 22.0) {
+        vec2 arcDelta = pix - gloryTop;
+        float arcR = length(arcDelta * vec2(0.72, 1.05));
+        float arcAngMask = exp(-abs(atan(arcDelta.x, max(1.0, -arcDelta.y))) * 1.9);
+        for (int va = 0; va < 3; ++va) {
+            float vPhase = mod(iTime * 0.16 + float(va) * 0.333, 1.0);
+            float targetR = mix(10.0, 96.0, vPhase);
+            float ring = exp(-pow((arcR - targetR) / 2.2, 2.0));
+            float env = sin(vPhase * PI) * (1.0 - 0.35 * vPhase);
+            col += vec3(1.26, 1.14, 0.76) * ring * arcAngMask * env * 0.16;
+        }
+    }
 
     vec2 jBase = floor(vec2(grid.x * 0.485, horizonY - 26.0));
     vec2 johnBase = floor(vec2(grid.x * 0.514, horizonY - 25.0));
@@ -785,6 +813,11 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float fadeR = exp(-rD / 9.5);
         float wave = sin(rD * 1.25 - iTime * 2.4) * fadeR;
         if (wave > 0.24) col = mix(col, vec3(0.82, 0.92, 0.86), 0.38 * smoothstep(0.24, 0.55, wave));
+
+        // Subtle golden water reflection warming as the heavenly pulse reaches the river
+        float waterWarm = smoothstep(0.68, 0.96, travelK) * sin(travelK * PI);
+        float wSpot = exp(-length((pix - (jBase + vec2(3.0, -2.0))) * vec2(0.45, 1.45)) / 14.0);
+        col += vec3(1.18, 0.98, 0.52) * wSpot * waterWarm * 0.22;
     }
 
     // Jesus (white linen tunic, warm skin, dark hair, delicate golden halo)
@@ -818,11 +851,15 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         (abs(dp.x) > 1.0 && abs(dp.x) <= 5.5 && abs(dp.y - abs(dp.x - 0.8) * (0.35 + 0.52 * dFlap)) < 0.95)) {
         col = vec3(1.34, 1.30, 1.12);
     }
+    float dovePulseBoost = exp(-abs(pulsePos.y - dovePos.y) / 18.0) * sin(travelK * PI);
+    col += vec3(1.26, 1.14, 0.72) * exp(-length(pix - dovePos) / 14.0) * dovePulseBoost * 0.16;
+
     for (int s = 0; s < 10; ++s) {
         float fs = float(s);
         float sLife = mod(iTime * 0.24 + fs * 0.11, 1.0);
         vec2 sp = floor(vec2(grid.x * 0.492 + sin(iTime * 1.5 + fs * 2.1) * 8.0, grid.y * 0.82 - sLife * 52.0));
-        if (length(pix - sp) < 0.7) col += vec3(1.28, 1.12, 0.64) * sin(sLife * PI) * 0.82;
+        float pulseSpark = 0.78 + 0.34 * exp(-abs(sp.y - pulsePos.y) / 16.0);
+        if (length(pix - sp) < 0.7) col += vec3(1.28, 1.12, 0.64) * sin(sLife * PI) * 0.82 * pulseSpark;
     }
 
     // ------------------------------------------------------------------------
