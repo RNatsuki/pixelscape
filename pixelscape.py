@@ -23,7 +23,11 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 APP_DIR = Path(__file__).resolve().parent
-SYSTEM_DATA_DIR = Path("/usr/share/pixelscape")
+SYSTEM_DATA_DIR = (
+    (APP_DIR.parent.parent / "share" / "pixelscape")
+    if (APP_DIR.parent.parent / "share" / "pixelscape" / "vault.json").is_file()
+    else Path("/usr/share/pixelscape")
+)
 USER_DATA_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "pixelscape"
 
 if (APP_DIR / "vault.json").is_file() and os.access(APP_DIR, os.W_OK):
@@ -32,12 +36,12 @@ if (APP_DIR / "vault.json").is_file() and os.access(APP_DIR, os.W_OK):
     X11_BIN = APP_DIR / "pixelscape-x11"
 else:
     VAULT_DIR = USER_DATA_DIR
-    RENDER_BIN = Path("/usr/lib/pixelscape/render_shader")
+    RENDER_BIN = APP_DIR / "render_shader"
     if not RENDER_BIN.is_file():
-        RENDER_BIN = APP_DIR / "render_shader"
-    X11_BIN = Path("/usr/lib/pixelscape/pixelscape-x11")
+        RENDER_BIN = Path("/usr/lib/pixelscape/render_shader")
+    X11_BIN = APP_DIR / "pixelscape-x11"
     if not X11_BIN.is_file():
-        X11_BIN = APP_DIR / "pixelscape-x11"
+        X11_BIN = Path("/usr/lib/pixelscape/pixelscape-x11")
 
 X11_PID_FILE = USER_DATA_DIR / "pixelscape_x11.pid"
 ACTIVE_WALLPAPER_PNG = USER_DATA_DIR / "active_wallpaper.png"

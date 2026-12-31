@@ -1,6 +1,8 @@
 # Build outputs
 render_shader
 pixelscape-x11
+*.AppImage
+*.AppDir/
 __pycache__/
 *.py[cod]
 *.ppm
