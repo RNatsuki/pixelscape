@@ -2,6 +2,22 @@
   "activeId": "golgotha-crucifixion",
   "shaders": [
     {
+      "id": "the-empty-tomb",
+      "name": "La Resurrección (La Tumba Vacía)",
+      "description": "Amanecer de Pascua frente a la tumba excavada en la roca con luz dorada saliendo del arco, lienzos doblados en el umbral, piedra circular rodada, ángel de blanco, lirios, olivo y las mujeres por el camino.",
+      "file": "library/the-empty-tomb.frag",
+      "thumbnail": "thumbnails/the-empty-tomb.png",
+      "fps": 24,
+      "speed": 0.78,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "sacred",
+        "resurrection"
+      ]
+    },
+    {
       "id": "the-ascension",
       "name": "La Ascensión (Monte de los Olivos)",
       "description": "Cielo abierto en nubes luminosas y rayos dorados sobre el Monte de los Olivos, Jesús ascendiendo con halo y brazos extendidos, 11 apóstoles, 2 ángeles de blanco, Jerusalén al fondo y palomas.",
