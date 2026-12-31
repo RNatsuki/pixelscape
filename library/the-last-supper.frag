@@ -176,10 +176,13 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                     sky = vec3(1.18, 1.08, 0.84);
                 }
             }
-            // Distant Judean hills & cypress trees seen through windows
+            // Distant Judean hills, olive/cypress silhouettes & tiny Jerusalem domes through center/right windows
             float hh = wyBase + 10.0 + 5.0 * sin((pix.x + mx * 4.0) * 0.055 + float(w)) + 2.5 * sin(pix.x * 0.12);
             if (pix.y < hh) sky = vec3(0.11, 0.08, 0.16);
-            // Warm distant village oil lamp dot
+            if (w == 0 && abs(pix.x - (wx + 9.0)) < 2.2 && pix.y >= hh - 1.0 && pix.y <= hh + 9.0) {
+                sky = vec3(0.08, 0.06, 0.13);
+            }
+            if (w == 2 && length(pix - vec2(wx - 7.0, hh + 2.0)) < 4.5) sky = vec3(0.13, 0.09, 0.17);
             if (w == 2 && length(pix - vec2(wx + 6.0, wyBase + 8.0)) < 1.0) {
                 sky = vec3(1.24, 0.82, 0.32) * (0.8 + 0.2 * sin(iTime * 4.1));
             }
@@ -190,25 +193,37 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
     }
 
-    // 4) Hanging Brass Chandeliers & Wall Sconces Casting Warm Candlelight
+    // Subtle cool moonlight shafts slanting gently from the 3 arched windows onto the floor
+    for (int w = 0; w < 3; ++w) {
+        float wx = cx + (float(w - 1)) * floor(grid.x * 0.205);
+        float dRay = sdSegment(pix, vec2(wx, floorY + 46.0), vec2(wx + 24.0, 4.0));
+        col += vec3(0.32, 0.38, 0.68) * exp(-dRay / 18.0) * 0.10;
+    }
+
+    // 4) Hanging Brass Chandeliers & Detailed Wall Bracket Torches
     float flick = 0.88 + 0.12 * sin(iTime * 6.4) * cos(iTime * 3.1);
     for (int i = 0; i < 2; ++i) {
         vec2 chP = floor(vec2(cx + (i == 0 ? -56.0 : 56.0), ceilY - 22.0));
-        if (abs(pix.x - chP.x) < 0.7 && pix.y >= chP.y && pix.y <= ceilY) col = vec3(0.18, 0.13, 0.08);
-        if (abs(pix.x - chP.x) <= 9.0 && abs(pix.y - chP.y) < 1.2) col = vec3(0.54, 0.38, 0.18);
+        // Brass chain & hanging ring
+        if (abs(pix.x - chP.x) < 0.9 && pix.y >= chP.y && pix.y <= ceilY) {
+            col = mod(pix.y, 2.0) < 1.0 ? vec3(0.56, 0.40, 0.18) : vec3(0.24, 0.16, 0.08);
+        }
+        if (abs(pix.x - chP.x) <= 10.0 && abs(pix.y - chP.y) < 1.3) col = vec3(0.64, 0.46, 0.20);
         for (int c = -1; c <= 1; ++c) {
-            vec2 flP = chP + vec2(float(c) * 8.0, 2.2);
+            vec2 flP = chP + vec2(float(c) * 8.5, 2.4);
             float d = length(pix - flP);
             if (d < 1.5) col = vec3(1.32, 0.96, 0.38) * flick;
             col += vec3(1.08, 0.62, 0.20) * exp(-d / 28.0) * 0.18 * flick;
         }
     }
-    // Wall sconces on outer pilasters
+    // Iron & brass wall sconce brackets on outer pilasters with flickering flames
     for (int i = 0; i < 2; ++i) {
         vec2 scP = floor(vec2(i == 0 ? wallL + 10.0 : wallR - 10.0, floorY + 52.0));
+        if (abs(pix.x - scP.x) <= 1.2 && pix.y >= scP.y - 6.0 && pix.y <= scP.y - 1.0) col = vec3(0.22, 0.16, 0.12);
+        if (abs(pix.x - scP.x) <= 2.2 && abs(pix.y - (scP.y - 1.2)) < 0.9) col = vec3(0.64, 0.46, 0.22);
         float d = length(pix - scP);
-        if (d < 1.4) col = vec3(1.30, 0.92, 0.36) * flick;
-        col += vec3(1.05, 0.56, 0.18) * exp(-d / 32.0) * 0.24 * flick;
+        if (d < 1.6) col = vec3(1.32, 0.94, 0.38) * flick;
+        col += vec3(1.08, 0.58, 0.18) * exp(-d / 34.0) * 0.26 * flick;
     }
 
     // 5) Soft Radiant Golden Halo Behind Jesus (Center Window Frame)
@@ -218,40 +233,72 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     col += vec3(1.18, 0.84, 0.36) * exp(-hd / 18.0) * (0.34 + 0.06 * sin(iTime * 1.1));
     if (hd >= 7.2 && hd <= 8.6) col += vec3(1.26, 0.98, 0.48) * 0.42;
 
-    // 6) Jesus & 12 Apostles Seated Behind the Table (Grouped in 3s like Da Vinci!)
+    // 6) Jesus & 12 Expressive Apostles Seated Behind the Table (Grouped in 4 Animated Trios!)
     for (int i = 0; i < 13; ++i) {
         float off = float(i - 6);
-        // Subtle cluster spacing leaving breathing space around Jesus
         float clusterShift = off == 0.0 ? 0.0 : (sign(off) * (3.0 + floor(abs(off) / 3.0) * 2.5));
         float sx = cx + off * 17.5 + clusterShift;
         float isJ = (i == 6) ? 1.0 : 0.0;
-        float lean = isJ > 0.5 ? 0.0 : (mod(float(i), 2.0) < 0.5 ? 0.7 : -0.7);
-        vec2 fig = drawSeatedFigure(pix, floor(vec2(sx, tableTop - 1.0)), isJ, lean, float(i) * 1.3, iTime);
+        // Expressive Da-Vinci-inspired leans: John leans toward Jesus, Judas slightly hunched, trios conversing!
+        float lean = isJ > 0.5 ? 0.0 :
+                    (i == 7 ? -0.9 :
+                    (i == 4 ? 0.55 :
+                    (mod(float(i), 3.0) == 0.0 ? 0.85 : (mod(float(i), 3.0) == 2.0 ? -0.85 : 0.15))));
+        vec2 seatP = floor(vec2(sx, tableTop - 1.0));
+        // Subtle wooden chair-back post peeking behind each apostle
+        if (isJ < 0.5 && abs(pix.x - (sx - lean * 4.2)) <= 1.2 && pix.y >= tableTop && pix.y <= tableTop + 17.0) {
+            col = vec3(0.16, 0.095, 0.065);
+        }
+        vec2 fig = drawSeatedFigure(pix, seatP, isJ, lean, float(i) * 1.3, iTime);
         if (fig.x > 0.5) {
             if (fig.y == 1.0) {
-                // Distinct muted biblical cloak palettes (Jesus in crimson & royal blue)
-                vec3 rCol = isJ > 0.5 ? vec3(0.56, 0.14, 0.16) :
+                vec3 rCol = isJ > 0.5 ? vec3(0.58, 0.14, 0.16) :
+                    (i == 4 ? vec3(0.16, 0.24, 0.28) : // Judas in shadowed dark teal
                     (mod(float(i), 4.0) == 0.0 ? vec3(0.24, 0.30, 0.46) :
                     (mod(float(i), 4.0) == 1.0 ? vec3(0.46, 0.32, 0.20) :
-                    (mod(float(i), 4.0) == 2.0 ? vec3(0.28, 0.38, 0.26) : vec3(0.44, 0.22, 0.22))));
+                    (mod(float(i), 4.0) == 2.0 ? vec3(0.28, 0.38, 0.26) : vec3(0.44, 0.22, 0.22)))));
                 col = rCol;
                 if (isJ > 0.5 && pix.x > sx + 1.0 && pix.y > tableTop + 4.0) col = vec3(0.18, 0.26, 0.48);
+                // Subtle tunic sash/collar fold
+                if (abs(pix.x - sx) < 1.2 && pix.y > tableTop + 8.0 && pix.y < tableTop + 15.0) col *= 1.16;
             } else if (fig.y == 2.0) {
                 col = vec3(0.76, 0.58, 0.44);
             } else {
-                col = isJ > 0.5 ? vec3(0.22, 0.12, 0.08) : vec3(0.18, 0.11, 0.09);
+                col = isJ > 0.5 ? vec3(0.22, 0.12, 0.08) : (i == 7 ? vec3(0.32, 0.20, 0.12) : vec3(0.18, 0.11, 0.09));
             }
+        }
+        // Expressive animated gesturing hands for select apostles & Jesus' open hands over bread/chalice
+        if (isJ > 0.5) {
+            if (sdSegment(pix, seatP + vec2(-3.5, 11.0), seatP + vec2(-7.5, 6.0)) <= 1.0 ||
+                sdSegment(pix, seatP + vec2( 3.5, 11.0), seatP + vec2( 7.5, 6.0)) <= 1.0) {
+                col = vec3(0.58, 0.14, 0.16);
+            }
+            if (length(pix - (seatP + vec2(-7.8, 5.6))) < 1.1 || length(pix - (seatP + vec2(7.8, 5.6))) < 1.1) {
+                col = vec3(0.78, 0.60, 0.46);
+            }
+        } else if (i == 2 || i == 5 || i == 8 || i == 10) {
+            float gY = 7.5 + sin(iTime * 2.2 + float(i) * 1.7) * 1.4;
+            float gX = (i < 6 ? 4.8 : -4.8);
+            if (length(pix - (seatP + vec2(gX, gY))) < 1.15) col = vec3(0.76, 0.58, 0.44);
         }
     }
 
-    // 7) Long Table Draped in Crisp White Linen Tablecloth
+    // 7) Long Table Draped in Crisp White Linen Tablecloth (Folds, Knotted Corners & Legs)
+    // Carved wooden table legs & bench legs peeking beneath the cloth shadow
+    for (int l = 0; l < 4; ++l) {
+        float lx = mix(tableL + 8.0, tableR - 8.0, float(l) / 3.0);
+        if (abs(pix.x - lx) <= 2.2 && pix.y >= tableBot - 8.0 && pix.y < tableBot) {
+            col = vec3(0.18, 0.10, 0.07);
+        }
+    }
     if (pix.x >= tableL && pix.x <= tableR && pix.y >= tableBot && pix.y <= tableTop) {
         float ty = (pix.y - tableBot) / max(1.0, tableTop - tableBot);
-        float fold = sin(pix.x * 0.28) * 0.04;
+        float fold = sin(pix.x * 0.28) * 0.045;
         vec3 cloth = ty > 0.68 ? vec3(0.92, 0.85, 0.72) : vec3(0.68, 0.60, 0.52);
-        // Subtle vertical drape folds & woven border stripe
         if (pix.y < tableTop - 3.0) cloth += vec3(fold);
         if (abs(pix.y - (tableBot + 3.0)) < 0.8) cloth = vec3(0.48, 0.28, 0.22);
+        // Knotted linen corner drapes hanging slightly lower at both table ends
+        if ((pix.x < tableL + 7.0 || pix.x > tableR - 7.0) && pix.y < tableBot + 4.0) cloth *= 0.88;
         col = cloth;
     }
     // Table shadow on stone floor beneath cloth
@@ -259,12 +306,29 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         col *= 0.45;
     }
 
-    // 8) Rich Table Props: Golden Chalice, Bread Loaves, Amphora & Flickering Candlesticks
-    // Central golden chalice
+    // 8) Rich Feast Table Props: Golden Chalice, Fish Platters, Fruit Bowl, Goblets, Bread & Candles
     vec2 cupC = floor(vec2(cx, tableTop + 1.0));
     if (abs(pix.x - cupC.x) <= 2.0 && pix.y >= cupC.y && pix.y <= cupC.y + 4.5) col = vec3(0.96, 0.76, 0.28);
     if (abs(pix.x - cupC.x) <= 1.0 && pix.y >= cupC.y - 1.5 && pix.y < cupC.y) col = vec3(0.84, 0.62, 0.22);
-    // Unleavened bread loaves & wooden plates
+
+    // Silver/wooden platters with roasted fish & figs between the candles
+    for (int f = -2; f <= 2; ++f) {
+        if (f == 0) continue;
+        vec2 fp = floor(vec2(cx + float(f) * 34.0, tableTop + 1.0));
+        if (length((pix - fp) * vec2(0.45, 1.8)) < 2.6) col = vec3(0.56, 0.52, 0.54);
+        if (length((pix - (fp + vec2(0.0, 1.2))) * vec2(0.6, 1.6)) < 1.8) col = vec3(0.74, 0.56, 0.36);
+    }
+    // Tiny brass wine goblets & Judas' silver coin pouch on left side
+    for (int g = -4; g <= 4; ++g) {
+        if (g == 0) continue;
+        vec2 gp = floor(vec2(cx + float(g) * 20.0 + 7.0, tableTop + 0.5));
+        if (abs(pix.x - gp.x) <= 0.9 && pix.y >= gp.y && pix.y <= gp.y + 2.4) col = vec3(0.84, 0.66, 0.28);
+    }
+    vec2 pouchP = floor(vec2(cx - 33.0, tableTop + 1.5));
+    if (length(pix - pouchP) < 1.7) col = vec3(0.38, 0.24, 0.16);
+    if (length(pix - (pouchP + vec2(0.8, 0.4))) < 0.7) col = vec3(0.88, 0.90, 0.94); // silver coin glint
+
+    // Unleavened bread loaves & golden fruit bowl
     for (int b = -3; b <= 3; ++b) {
         if (b == 0) continue;
         vec2 bp = floor(vec2(cx + float(b) * 26.0, tableTop + 1.0));
