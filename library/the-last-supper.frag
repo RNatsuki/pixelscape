@@ -795,21 +795,27 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // ------------------------------------------------------------------------
     // G. Exquisite Passover Feast Table Spread & 6 Flickering Candlesticks
     // ------------------------------------------------------------------------
-    // Central ornate two-handled golden chalice + shimmering wine rim
-    vec2 cupC = floor(vec2(cx, tableTop + 1.0));
-    if (abs(pix.x - cupC.x) <= 2.3 && pix.y >= cupC.y && pix.y <= cupC.y + 5.0) {
-        col = pix.y > cupC.y + 4.0 ? vec3(0.68, 0.12, 0.16) : vec3(0.96, 0.76, 0.28);
+    // Central ornate golden wine chalice (stepped foot, slender stem, wide crimson-filled bowl!)
+    vec2 cupC = floor(vec2(cx + 3.0, tableTop + 0.5));
+    if (abs(pix.x - cupC.x) <= 2.4 && pix.y >= cupC.y && pix.y <= cupC.y + 1.2) col = vec3(0.84, 0.62, 0.22);
+    if (abs(pix.x - cupC.x) <= 0.8 && pix.y > cupC.y + 1.2 && pix.y <= cupC.y + 3.4) col = vec3(0.92, 0.72, 0.26);
+    if (abs(pix.x - cupC.x) <= 3.0 && pix.y > cupC.y + 3.4 && pix.y <= cupC.y + 6.4) {
+        col = pix.y > cupC.y + 5.2 ? vec3(0.68, 0.08, 0.14) : vec3(0.98, 0.78, 0.28);
     }
-    if ((abs(pix.x - (cupC.x - 2.8)) < 0.7 || abs(pix.x - (cupC.x + 2.8)) < 0.7) &&
-        pix.y >= cupC.y + 2.0 && pix.y <= cupC.y + 4.2) {
+    if ((abs(pix.x - (cupC.x - 3.4)) < 0.7 || abs(pix.x - (cupC.x + 3.4)) < 0.7) &&
+        pix.y >= cupC.y + 3.8 && pix.y <= cupC.y + 5.8) {
         col = vec3(0.88, 0.68, 0.24);
     }
-    if (abs(pix.x - cupC.x) <= 1.2 && pix.y >= cupC.y - 1.5 && pix.y < cupC.y) col = vec3(0.84, 0.62, 0.22);
 
-    // Broken unleavened matzah bread on carved cedar board beside the chalice
-    if (abs(pix.x - (cx - 9.0)) <= 4.0 && pix.y >= tableTop && pix.y <= tableTop + 1.2) col = vec3(0.36, 0.20, 0.12);
-    if (abs(pix.x - (cx - 10.5)) <= 1.8 && pix.y >= tableTop + 1.0 && pix.y <= tableTop + 2.6) col = vec3(0.82, 0.62, 0.34);
-    if (abs(pix.x - (cx - 7.0)) <= 1.4 && pix.y >= tableTop + 1.0 && pix.y <= tableTop + 2.4) col = vec3(0.78, 0.56, 0.30);
+    // Golden-brown broken round bread loaf on dark cedar board beside the chalice
+    vec2 brdC = floor(vec2(cx - 8.5, tableTop + 0.5));
+    if (abs(pix.x - brdC.x) <= 5.5 && pix.y >= brdC.y - 0.5 && pix.y <= brdC.y + 0.9) col = vec3(0.28, 0.14, 0.08);
+    if (length((pix - (brdC + vec2(-1.4, 1.8))) * vec2(0.55, 1.1)) < 2.6) {
+        col = pix.y > brdC.y + 2.4 ? vec3(0.86, 0.64, 0.34) : vec3(0.62, 0.38, 0.18);
+    }
+    if (length((pix - (brdC + vec2(2.6, 1.6))) * vec2(0.70, 1.15)) < 2.0) {
+        col = pix.x < brdC.x + 2.0 ? vec3(0.92, 0.80, 0.56) : vec3(0.66, 0.42, 0.20);
+    }
 
     // Silver platters with roasted fish, lamb & bitter herbs (maror)
     for (int f = -2; f <= 2; ++f) {
@@ -839,11 +845,13 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
     }
 
-    // Individual brass wine goblets + Judas' silver coin pouch with glinting coins
+    // Individual brass wine goblets with dark ruby wine + Judas' silver coin pouch
     for (int g = -4; g <= 4; ++g) {
         if (g == 0) continue;
         vec2 gp = floor(vec2(cx + float(g) * 20.0 + 7.0, tableTop + 0.5));
-        if (abs(pix.x - gp.x) <= 0.9 && pix.y >= gp.y && pix.y <= gp.y + 2.5) col = vec3(0.84, 0.66, 0.28);
+        if (abs(pix.x - gp.x) <= 1.4 && pix.y >= gp.y && pix.y <= gp.y + 3.4) {
+            col = pix.y > gp.y + 2.5 ? vec3(0.62, 0.10, 0.16) : vec3(0.86, 0.66, 0.26);
+        }
     }
     vec2 pouchP = floor(vec2(cx - 33.0, tableTop + 1.5));
     if (length(pix - pouchP) < 1.9) col = vec3(0.38, 0.24, 0.16);
@@ -852,11 +860,13 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         col = vec3(0.92, 0.94, 0.98);
     }
 
-    // Unleavened bread loaves & clay wine amphoras at both ends
+    // Golden-brown baked bread loaves along the table + clay wine amphoras at both ends
     for (int b = -3; b <= 3; ++b) {
         if (b == 0) continue;
-        vec2 bp = floor(vec2(cx + float(b) * 26.0, tableTop + 1.0));
-        if (length((pix - bp) * vec2(0.55, 1.4)) < 2.3) col = vec3(0.72, 0.48, 0.24);
+        vec2 bp = floor(vec2(cx + float(b) * 26.0, tableTop + 1.2));
+        if (length((pix - bp) * vec2(0.48, 1.15)) < 2.6) {
+            col = pix.y > bp.y + 0.6 ? vec3(0.84, 0.60, 0.30) : vec3(0.58, 0.34, 0.16);
+        }
     }
     for (int a = 0; a < 2; ++a) {
         vec2 ap = floor(vec2(a == 0 ? tableL + 14.0 : tableR - 14.0, tableTop + 3.5));
