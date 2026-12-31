@@ -308,6 +308,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (sd < 0.85) col += vec3(1.20, 1.10, 0.88) * sFade * 0.85;
     }
 
+    // Faint high-altitude twilight cirrus wisps behind the stars
+    float cirrus = vnoise(vec2(uv.x * 9.0 - iTime * 0.015, uv.y * 28.0 + sin(uv.x * 5.0) * 0.6));
+    col += vec3(0.46, 0.24, 0.34) * smoothstep(0.62, 0.90, cirrus) * smoothstep(0.32, 0.68, gy) * 0.14;
+
     // Animated crepuscular god rays radiating behind the crosses from the eclipse
     vec2 toEc = pix - eclipsePos;
     float ecDist = length(toEc);
@@ -336,13 +340,27 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         col += vec3(1.38, 1.08, 0.58) * glint * (0.85 + 0.20 * sin(iTime * 2.1));
     }
 
-    // Rare distant forked lightning illuminating far left storm bank
+    // Subtle outer crimson-gold corona ring shimmer around the eclipse
+    if (ecDist > ecR + 2.0 && ecDist < ecR + 7.5) {
+        float outerRing = exp(-pow((ecDist - (ecR + 4.4)) / 1.6, 2.0));
+        float flare = 0.72 + 0.28 * sin(ecAng * 7.0 - iTime * 0.55);
+        col += vec3(0.95, 0.42, 0.22) * outerRing * flare * 0.22;
+    }
+
+    // Rare distant forked lightning illuminating far left & far right storm banks (alternating)
     float lCycle = mod(iTime, 11.5);
     float flashL = exp(-abs(lCycle - 2.3) * 14.0) + 0.55 * exp(-abs(lCycle - 2.52) * 18.0);
     if (flashL > 0.02) {
         float bolt = lightningBolt(pix, grid.x * 0.14, grid.y * 0.78, horizonY + 8.0, floor(iTime / 11.5));
         col += vec3(0.88, 0.84, 1.25) * bolt * flashL * 0.85;
         col += vec3(0.55, 0.48, 0.90) * exp(-length(pix - vec2(grid.x * 0.14, grid.y * 0.74)) / 52.0) * flashL * 0.36;
+    }
+    float rCycle = mod(iTime + 5.8, 13.5);
+    float flashR = exp(-abs(rCycle - 3.1) * 15.0);
+    if (flashR > 0.02) {
+        float boltR = lightningBolt(pix, grid.x * 0.86, grid.y * 0.76, horizonY + 12.0, floor((iTime + 5.8) / 13.5) + 4.0);
+        col += vec3(0.82, 0.76, 1.18) * boltR * flashR * 0.55;
+        col += vec3(0.48, 0.40, 0.82) * exp(-length(pix - vec2(grid.x * 0.86, grid.y * 0.72)) / 48.0) * flashR * 0.26;
     }
 
     // 2) Two Parallax Layers of Puffy Backlit Storm Clouds
@@ -395,13 +413,25 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         col = vec3(1.24, 1.18, 1.00);
     }
 
-    // 3) Far Judean Hills & Grounded Ancient Jerusalem Silhouette
+    // Distant Judean hillside terrace walls + tiny shepherd campfires on left hill
     float fh = farHillH(pix.x + mx * 4.0, grid.y);
     if (pix.y < fh) {
         float cShadow = 0.88 + 0.12 * sin(pix.x * 0.03 - iTime * 0.28);
         vec3 fhCol = vec3(0.18, 0.10, 0.18) * cShadow;
+        // Subtle horizontal agricultural terrace lines on far Judean slope
+        if (pix.y < fh - 3.0 && mod(floor(pix.y + sin(pix.x * 0.03) * 1.5), 5.0) == 0.0) {
+            fhCol *= 1.16;
+        }
         if (pix.y > fh - 1.6) fhCol = mix(fhCol, vec3(0.78, 0.36, 0.22), 0.56);
         col = fhCol;
+    }
+    // Two tiny distant shepherd campfires twinkling on the left ridge
+    for (int f = 0; f < 2; ++f) {
+        float cx = grid.x * (f == 0 ? 0.11 : 0.21);
+        vec2 campP = floor(vec2(cx, farHillH(cx + mx * 4.0, grid.y) - 6.0));
+        float cf = 0.78 + 0.22 * sin(iTime * (6.2 + float(f) * 2.1));
+        if (length(pix - campP) < 0.9) col = vec3(1.26, 0.78, 0.28) * cf;
+        col += vec3(1.00, 0.48, 0.14) * exp(-length(pix - campP) / 5.5) * 0.24 * cf;
     }
 
     // Arched Roman aqueduct leading from left toward Jerusalem
@@ -591,11 +621,32 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (strata < 0.34) hillCol *= 0.80;
         if (pebble > 0.90) hillCol += vec3(0.045, 0.028, 0.022);
 
-        // Winding dusty limestone path climbing from lower-left toward central cross
+        // Winding dusty limestone path with individual warm-edged stepping stones
         float pathX = grid.x * (0.16 + 0.34 * smoothstep(8.0, ch, pix.y));
         float pathDist = abs(pix.x - pathX - sin(pix.y * 0.12) * 8.0);
-        if (pathDist < 6.5 && pix.y < grid.y * 0.33) {
-            hillCol = mix(hillCol, vec3(0.16, 0.10, 0.11), smoothstep(6.5, 2.0, pathDist) * 0.55);
+        if (pathDist < 6.8 && pix.y < grid.y * 0.33) {
+            hillCol = mix(hillCol, vec3(0.17, 0.105, 0.115), smoothstep(6.8, 2.0, pathDist) * 0.58);
+            // Individual stepping stones along the path
+            float stepY = mod(pix.y, 4.0);
+            float stepHash = hash12(floor(vec2((pix.x - pathX) / 4.0, pix.y / 4.0)));
+            if (pathDist < 4.5 && stepY >= 1.0 && stepY <= 2.4 && stepHash > 0.45) {
+                hillCol += vec3(0.055, 0.038, 0.032);
+            }
+        }
+
+        // Organic rounded limestone boulders blended into both rocky slopes
+        for (int b = 0; b < 5; ++b) {
+            float bf = float(b);
+            float bx = grid.x * (0.12 + bf * 0.19 + hash11(bf * 2.3) * 0.04);
+            if (abs(bx - grid.x * 0.50) < 18.0) continue;
+            float by = calvaryH(grid, bx) - 6.0 - hash11(bf * 5.7) * 14.0;
+            vec2 bp = pix - floor(vec2(bx, by));
+            float bRad = 4.2 + hash11(bf * 8.1) * 3.0;
+            float bd = length(bp * vec2(0.76, 1.15)) + (vnoise(bp * 0.65 + bf * 3.1) - 0.5) * 1.4;
+            if (bd < bRad) {
+                float topRim = smoothstep(bRad * 0.25, bRad * 0.92, bp.y);
+                hillCol = mix(vec3(0.075, 0.048, 0.082), vec3(0.20, 0.12, 0.13), topRim * 0.72);
+            }
         }
 
         // Warm rim-light along top crest from golden horizon break
@@ -616,9 +667,18 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             hillCol = mix(hillCol, vec3(0.25, 0.16, 0.15), 0.58);
         }
 
-        // Wooden bucket & coiled rope silhouette near right cross base
+        // Wooden bucket/amphora & coiled rope near right cross base
         vec2 ropeC = cRightBase + vec2(6.5, -1.5);
         if (length((pix - ropeC) * vec2(0.8, 1.3)) < 2.2) hillCol = vec3(0.28, 0.19, 0.12);
+        vec2 ampC = cRightBase + vec2(11.5, -2.5);
+        if (length((pix - ampC) * vec2(1.2, 0.85)) < 2.0) hillCol = vec3(0.32, 0.18, 0.12);
+
+        // Folded crimson garment & tiny dice/lots on limestone near left Roman soldiers
+        vec2 robeC = floor(vec2(grid.x * 0.335, calvaryH(grid, grid.x * 0.335) - 3.5));
+        if (length((pix - robeC) * vec2(0.7, 1.4)) < 3.0) hillCol = vec3(0.36, 0.08, 0.10);
+        if (length(pix - (robeC + vec2(4.2, 0.5))) < 0.7 || length(pix - (robeC + vec2(5.6, -0.3))) < 0.7) {
+            hillCol = vec3(0.78, 0.70, 0.58);
+        }
 
         col = hillCol;
     }
@@ -659,6 +719,12 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         col = vec3(0.44, 0.09, 0.11);
     }
     if (drawMourner(pix, s2Foot, 15.0, 0.2, 0.0, iTime) > 0.5) col = vec3(0.055, 0.035, 0.06);
+
+    // Distant standing Roman guard below right cross for balance
+    vec2 s3Foot = floor(vec2(grid.x * 0.695, calvaryH(grid, grid.x * 0.695) - 1.0));
+    if (drawMourner(pix, s3Foot, 14.5, -0.2, 0.0, iTime) > 0.5) col = vec3(0.055, 0.036, 0.062);
+    if (abs(pix.x - (s3Foot.x + 2.5)) < 0.65 && pix.y >= s3Foot.y && pix.y <= s3Foot.y + 22.0) col = vec3(0.06, 0.04, 0.06);
+    if (abs(pix.x - (s3Foot.x + 2.5)) <= 0.75 && pix.y > s3Foot.y + 22.0 && pix.y <= s3Foot.y + 25.0) col = vec3(0.90, 0.78, 0.62);
 
     // Tall Roman spears with subtle glint
     for (int i = 0; i < 2; ++i) {
@@ -734,6 +800,21 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (dBranch < 1.2) col = vec3(0.04, 0.025, 0.05);
         if (length(pix - vec2(grid.x - 13.0 + brSway * 0.5, 8.5)) < 3.2 ||
             length(pix - vec2(grid.x - 20.0 + brSway, 11.0)) < 3.0) col = vec3(0.045, 0.03, 0.055);
+    }
+
+    // Gentle low wind-blown dust wisps skimming across the hillside slope
+    float lowDust = vnoise(vec2(pix.x * 0.045 - iTime * 0.45, pix.y * 0.14));
+    float dustBand = exp(-abs(pix.y - (ch - 5.0)) / 8.0) * smoothstep(0.55, 0.90, lowDust);
+    col = mix(col, vec3(0.46, 0.28, 0.22), dustBand * 0.16);
+
+    // Subtle rising golden motes along the central sacred light shaft
+    for (int i = 0; i < 6; ++i) {
+        float fi = float(i);
+        float mLife = mod(iTime * 0.18 + fi / 6.0, 1.0);
+        vec2 mp = floor(mix(shaftB, shaftA, mLife) + vec2(sin(iTime * 1.4 + fi * 2.1) * 5.0, 0.0));
+        if (length(pix - mp) < 0.75) {
+            col += vec3(1.26, 0.98, 0.52) * sin(mLife * PI) * 0.75;
+        }
     }
 
     // 9) Gentle Wind-Blown Golden Dust Motes Drifting Across the Rays
