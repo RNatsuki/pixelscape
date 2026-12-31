@@ -243,6 +243,37 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (pix.y > mv - 1.5) mCol = mix(mCol, vec3(0.92, 0.78, 0.44), 0.52);
         col = mCol;
     }
+    // Distant village of Bethany (two pale limestone cottages & watchtower) on the left terraced slope
+    float vX = floor(grid.x * 0.21);
+    float vY = floor(midValleyH(vX + mx * 6.0, grid.y) - 10.0);
+    if (pix.x >= vX - 18.0 && pix.x <= vX + 22.0 && pix.y >= vY - 4.0 && pix.y <= vY + 12.0) {
+        for (int h = 0; h < 3; ++h) {
+            float hx = vX + float(h - 1) * 12.0;
+            float hw = h == 1 ? 4.5 : 3.5;
+            float hh = h == 1 ? 7.5 : 4.5;
+            if (abs(pix.x - hx) <= hw && pix.y >= vY && pix.y <= vY + hh) {
+                col = vec3(0.76, 0.68, 0.58);
+                if (pix.y > vY + hh - 1.4) col = vec3(0.68, 0.36, 0.26); // terracotta roof
+                if (abs(pix.x - hx) < 1.0 && abs(pix.y - (vY + 2.2)) < 1.0) col = vec3(0.28, 0.22, 0.24);
+            }
+        }
+    }
+    // Gentle curling chimney smoke drifting up from the village cottage
+    for (int s = 0; s < 5; ++s) {
+        float sf = float(s);
+        float sLife = mod(iTime * 0.20 + sf * 0.2, 1.0);
+        vec2 smP = floor(vec2(vX + sLife * 10.0 + sin(iTime * 1.4 + sf) * 1.6, vY + 9.0 + sLife * 14.0));
+        if (length(pix - smP) < 1.2 + sLife * 1.8) col = mix(col, vec3(0.92, 0.86, 0.80), (1.0 - sLife) * 0.35);
+    }
+
+    // Tiny grazing sheep flock along the lower distant left ridge
+    for (int sh = 0; sh < 4; ++sh) {
+        float sf = float(sh);
+        float shx = grid.x * 0.08 + sf * 5.2 + sin(iTime * 0.3 + sf * 2.1) * 1.0;
+        float shy = midValleyH(shx + mx * 6.0, grid.y) - 6.0;
+        if (length((pix - floor(vec2(shx, shy))) * vec2(0.75, 1.25)) < 1.15) col = vec3(0.92, 0.88, 0.80);
+    }
+
     for (int i = 0; i < 6; ++i) {
         float fx = grid.x * (0.07 + float(i) * 0.068);
         float fy = midValleyH(fx + mx * 6.0, grid.y) - 1.0;
@@ -340,10 +371,37 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             }
         }
 
+        // Clay water amphora & folded travel cloak beside the terrace edge
+        vec2 ampC = floor(vec2(grid.x * 0.675, mountOlivesH(grid, grid.x * 0.675) - 5.0));
+        if (length((pix - ampC) * vec2(1.15, 0.82)) < 2.3) gCol = vec3(0.62, 0.34, 0.22);
+        if (length((pix - (ampC + vec2(4.2, -0.5))) * vec2(0.65, 1.35)) < 2.4) gCol = vec3(0.32, 0.38, 0.54);
+
+        // Ancient carved limestone stone bench nestled under the right olive tree
+        vec2 benC = floor(vec2(grid.x * 0.835, mountOlivesH(grid, grid.x * 0.835) - 6.0));
+        if (abs(pix.x - benC.x) <= 6.2 && pix.y >= benC.y && pix.y <= benC.y + 3.0) {
+            gCol = pix.y > benC.y + 1.5 ? vec3(0.64, 0.56, 0.46) : vec3(0.36, 0.30, 0.28);
+        }
+        if ((abs(pix.x - (benC.x - 4.0)) <= 1.2 || abs(pix.x - (benC.x + 4.0)) <= 1.2) &&
+            pix.y >= benC.y - 2.6 && pix.y < benC.y) {
+            gCol = vec3(0.28, 0.23, 0.22);
+        }
+
+        // Woven wicker basket & wooden shepherd's staff beside the left stone wall
+        vec2 bskC = floor(vec2(grid.x * 0.24, mountOlivesH(grid, grid.x * 0.24) - 8.5));
+        if (length((pix - bskC) * vec2(0.82, 1.15)) < 2.4) gCol = vec3(0.62, 0.44, 0.24);
+
         // Golden hour rim-light crowning the upper grassy edge
         gCol += vec3(0.68, 0.54, 0.20) * smoothstep(mh - 3.5, mh, pix.y) * 0.65;
         col = gCol;
     }
+
+    // Wooden shepherd's staff leaning gently by the left stone wall + pilgrim marker post along path
+    vec2 staffA = floor(vec2(grid.x * 0.225, mountOlivesH(grid, grid.x * 0.225) - 9.0));
+    vec2 staffB = staffA + vec2(3.5, 11.5);
+    if (sdSegment(pix, staffA, staffB) <= 0.65) col = vec3(0.30, 0.19, 0.12);
+    vec2 signP = floor(vec2(grid.x * 0.385, mountOlivesH(grid, grid.x * 0.385) - 2.0));
+    if (abs(pix.x - signP.x) <= 0.65 && pix.y >= signP.y - 2.0 && pix.y <= signP.y + 8.0) col = vec3(0.28, 0.18, 0.11);
+    if (pix.x >= signP.x - 1.0 && pix.x <= signP.x + 4.5 && abs(pix.y - (signP.y + 6.8)) <= 1.2) col = vec3(0.46, 0.32, 0.20);
 
     // Clustered swaying grass tufts along the terrace crest
     for (int i = 0; i < 16; ++i) {
@@ -418,6 +476,27 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             col = cPick < 1.0 ? vec3(1.08, 1.04, 0.90) :
                  (cPick < 2.0 ? vec3(0.98, 0.84, 0.28) :
                  (cPick < 3.0 ? vec3(0.92, 0.26, 0.24) : vec3(0.76, 0.64, 0.92)));
+        }
+    }
+
+    // Animated drifting olive leaves detaching gently from the right gnarled olive tree
+    for (int lf = 0; lf < 7; ++lf) {
+        float fl = float(lf);
+        float lLife = mod(iTime * (0.20 + hash11(fl * 4.7) * 0.18) + fl * 0.15, 1.0);
+        float lx = grid.x * (0.86 + hash11(fl * 2.1) * 0.08) - lLife * 34.0 + sin(iTime * 2.8 + fl * 2.0) * 3.5;
+        float ly = mountOlivesH(grid, grid.x * 0.90) + 34.0 - lLife * 42.0;
+        if (length(pix - floor(vec2(lx, ly))) < 0.85) col = vec3(0.42, 0.54, 0.26);
+    }
+
+    // 3 tiny colorful flapping butterflies hovering playfully over the foreground wildflowers
+    for (int bf = 0; bf < 3; ++bf) {
+        float f = float(bf);
+        float bx = grid.x * (0.28 + f * 0.22) + sin(iTime * (0.8 + f * 0.2) + f * 3.1) * 14.0;
+        float by = 18.0 + f * 6.0 + cos(iTime * (1.7 + f * 0.3) + f) * 5.0;
+        vec2 bp = pix - floor(vec2(bx, by));
+        float wingW = abs(sin(iTime * 11.0 + f * 2.0)) > 0.35 ? 1.5 : 0.7;
+        if (abs(bp.x) <= wingW && abs(bp.y) <= 0.85) {
+            col = bf == 0 ? vec3(1.10, 0.88, 0.28) : (bf == 1 ? vec3(0.96, 0.58, 0.72) : vec3(0.68, 0.86, 1.12));
         }
     }
 
