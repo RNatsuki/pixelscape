@@ -678,8 +678,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         col = fCol;
     }
 
-    // Distant hazy Jerusalem city walls, Temple Mount & towers across the Kidron Valley (far-left ridge)
-    float jerBaseY = farRidgeH(grid.x * 0.10 + mx * 4.0, grid.y) - 1.0;
+    // Distant hazy Jerusalem city walls, Temple Mount & towers seated flush on the far-left ridge
+    float jerBaseY = fh - 1.5;
     if (pix.x >= grid.x * 0.03 && pix.x <= grid.x * 0.17 && pix.y >= jerBaseY && pix.y <= jerBaseY + 12.0) {
         // Outer limestone city wall
         if (pix.y <= jerBaseY + 4.5) {
@@ -778,7 +778,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // 5) Reverent Ascension Focal Point: Jesus Rising Peacefully in the Golden Cloud Break
     vec2 jPos = floor(vec2(grid.x * 0.56 - mx * 1.5, grid.y * 0.61 + sin(iTime * 1.1) * 1.8));
-    vec2 jp = pix - jPos;
+    vec2 jp = (pix - jPos) * 0.78;
     float jHd = length(jp - vec2(0.0, 11.5));
     col += vec3(1.30, 1.14, 0.68) * exp(-jHd / 22.0) * 0.36;
     if (jHd >= 4.0 && jHd <= 5.2) col += vec3(1.34, 1.20, 0.72) * 0.58;
@@ -788,8 +788,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (abs(jp.x) < 1.1 && jp.y > -2.0 && jp.y < 8.5) col = vec3(0.96, 0.78, 0.38);
     }
     if (length(jp - vec2(0.0, 11.5)) <= 2.1) col = vec3(0.92, 0.76, 0.62);
-    if (sdSegment(pix, jPos + vec2(-2.1, 7.8), jPos + vec2(-7.8, 11.2)) <= 1.05 ||
-        sdSegment(pix, jPos + vec2( 2.1, 7.8), jPos + vec2( 7.8, 11.2)) <= 1.05) {
+    if (sdSegment(jp, vec2(-2.1, 7.8), vec2(-7.8, 11.2)) <= 1.05 ||
+        sdSegment(jp, vec2( 2.1, 7.8), vec2( 7.8, 11.2)) <= 1.05) {
         col = vec3(1.10, 1.06, 0.96);
     }
 

@@ -882,17 +882,17 @@ vec3 renderFishingBoatAndMiraculousCatch(vec2 pix, vec2 boatC, vec2 netC, vec3 c
         // Woven net lattice + packed shimmering silver-blue fish inside
         vec2 fishCell = floor(np * 0.36);
         float fr = hash12(fishCell + vec2(2.1, 8.4));
-        float glint = 0.72 + 0.28 * sin(iTime * 3.8 + fr * 24.0);
-        vec3 fishCol = fr > 0.45
-            ? vec3(0.76, 0.86, 0.96) * glint
-            : vec3(0.46, 0.62, 0.76) * glint;
+        float glint = 0.80 + 0.25 * sin(iTime * 3.8 + fr * 24.0);
+        vec3 fishCol = fr > 0.42
+            ? vec3(0.86, 0.94, 1.04) * glint
+            : vec3(0.52, 0.68, 0.82) * glint;
         // Sunrise golden highlight on the upper-right fish scales
-        fishCol += vec3(0.28, 0.20, 0.08) * smoothstep(-8.0, 12.0, np.y);
+        fishCol += vec3(0.32, 0.24, 0.10) * smoothstep(-8.0, 12.0, np.y);
         // Dark criss-cross net mesh lines over the fish
         float meshA = abs(fract((np.x + np.y) * 0.24) - 0.5);
         float meshB = abs(fract((np.x - np.y) * 0.24) - 0.5);
-        if (meshA < 0.09 || meshB < 0.09) {
-            fishCol = mix(fishCol, vec3(0.32, 0.26, 0.18), 0.72);
+        if (meshA < 0.08 || meshB < 0.08) {
+            fishCol = mix(fishCol, vec3(0.32, 0.26, 0.18), 0.68);
         }
         col = fishCol;
     }
@@ -922,7 +922,7 @@ vec3 renderFishingBoatAndMiraculousCatch(vec2 pix, vec2 boatC, vec2 netC, vec3 c
 vec3 renderPeterSwimming(vec2 pix, vec2 peterPos, vec3 col) {
     // Peter swimming horizontally through the water toward Jesus on the beach!
     float bob = sin(iTime * 3.2) * 0.5;
-    vec2 p = pix - (peterPos + vec2(0.0, bob));
+    vec2 p = (pix - (peterPos + vec2(0.0, bob))) * 0.76;
     if (abs(p.x) > 22.0 || p.y < -6.0 || p.y > 10.0) return col;
 
     // V-shaped swimming wake & foam ripples trailing behind Peter to the left
