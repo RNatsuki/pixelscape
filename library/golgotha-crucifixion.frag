@@ -805,6 +805,41 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (abs(pix.x - (s3Foot.x + 2.5)) < 0.65 && pix.y >= s3Foot.y && pix.y <= s3Foot.y + 22.0) col = vec3(0.06, 0.04, 0.06);
     if (abs(pix.x - (s3Foot.x + 2.5)) <= 0.75 && pix.y > s3Foot.y + 22.0 && pix.y <= s3Foot.y + 25.0) col = vec3(0.90, 0.78, 0.62);
 
+    // Two Roman soldiers between the left and central crosses dividing a white linen cloth
+    vec2 rAFoot = floor(vec2(grid.x * 0.412, calvaryH(grid, grid.x * 0.412) - 1.0));
+    vec2 rBFoot = floor(vec2(grid.x * 0.456, calvaryH(grid, grid.x * 0.456) - 1.0));
+    if (drawMourner(pix, rAFoot, 14.5,  0.65, 0.0, iTime) > 0.5) col = vec3(0.055, 0.036, 0.062);
+    if (drawMourner(pix, rBFoot, 14.5, -0.65, 0.0, iTime) > 0.5) col = vec3(0.055, 0.036, 0.062);
+    // Small crimson helmet crests so they read unmistakably as Roman soldiers
+    if (abs(pix.x - (rAFoot.x + 0.9)) <= 1.5 && pix.y >= rAFoot.y + 13.5 && pix.y <= rAFoot.y + 15.2) {
+        col = vec3(0.54, 0.12, 0.14);
+    }
+    if (abs(pix.x - (rBFoot.x - 0.9)) <= 1.5 && pix.y >= rBFoot.y + 13.5 && pix.y <= rBFoot.y + 15.2) {
+        col = vec3(0.54, 0.12, 0.14);
+    }
+    // Outstretched arms tugging gently at the white cloth
+    float tug = sin(iTime * 2.1) * 0.65;
+    vec2 handA = rAFoot + vec2(3.6 - tug * 0.4, 8.2);
+    vec2 handB = rBFoot + vec2(-3.6 + tug * 0.4, 8.2);
+    if (sdSegment(pix, rAFoot + vec2(1.4, 9.0), handA) <= 1.05 ||
+        sdSegment(pix, rBFoot + vec2(-1.4, 9.0), handB) <= 1.05) {
+        col = vec3(0.055, 0.036, 0.062);
+    }
+    // White linen sheet stretched between the two Romans with sagging fold & breeze wave
+    if (pix.x >= handA.x - 0.5 && pix.x <= handB.x + 0.5) {
+        float uCloth = clamp((pix.x - handA.x) / max(1.0, handB.x - handA.x), 0.0, 1.0);
+        float sag = sin(uCloth * PI) * (2.1 + tug * 0.45);
+        float topY = mix(handA.y, handB.y, uCloth) + 0.6 - sag * 0.38;
+        float botY = topY - (4.8 + sin(uCloth * PI) * 1.4 + sin(iTime * 3.2 + uCloth * 5.0) * 0.45);
+        if (pix.y <= topY && pix.y >= botY) {
+            float fold = sin(uCloth * 10.0 + iTime * 2.6) * 0.08;
+            float topLit = smoothstep(botY, topY, pix.y);
+            vec3 cShade = vec3(0.62, 0.54, 0.50);
+            vec3 cBright = vec3(0.96, 0.90, 0.78);
+            col = mix(cShade, cBright, clamp(topLit * 0.75 + 0.2 + fold, 0.0, 1.0));
+        }
+    }
+
     // Tall Roman spears with subtle glint
     for (int i = 0; i < 2; ++i) {
         vec2 base = (i == 0 ? s1Foot + vec2(3.0, 0.0) : s2Foot + vec2(-3.0, 0.0));
