@@ -448,17 +448,17 @@ vec3 renderRiverCurrents(vec2 pix, vec2 grid, float horizonY, vec3 bgCol, float 
 
 // Distant low arched stone footbridge crossing the upper Jordan bend
 vec3 renderDistantStoneBridge(vec2 pix, vec2 grid, float horizonY, vec3 bgCol) {
-    float brY = horizonY - 4.0;
-    if (abs(pix.y - brY) > 6.0) return bgCol;
+    float brY = horizonY - 1.5;
+    if (abs(pix.y - brY) > 5.0) return bgCol;
     float rC = riverCenterX(brY, grid.y, grid.x);
-    float rW = riverHalfW(brY, grid.y, grid.x) + 6.0;
+    float rW = riverHalfW(brY, grid.y, grid.x) + 4.0;
     vec2 bp = pix - floor(vec2(rC, brY));
     if (abs(bp.x) > rW) return bgCol;
     // Low arched parapet & stone span
-    float arch = cos(clamp(bp.x / rW, -1.0, 1.0) * PI * 0.5) * 2.2;
-    if (bp.y >= -1.5 + arch && bp.y <= 1.8 + arch * 0.4) {
+    float arch = cos(clamp(bp.x / rW, -1.0, 1.0) * PI * 0.5) * 1.8;
+    if (bp.y >= -1.2 + arch && bp.y <= 1.5 + arch * 0.4) {
         if (abs(bp.x) < rW * 0.45 && bp.y < 0.2 + arch) return bgCol;
-        return bp.y > 0.8 + arch * 0.4 ? vec3(0.70, 0.60, 0.48) : vec3(0.46, 0.38, 0.34);
+        return bp.y > 0.7 + arch * 0.4 ? vec3(0.64, 0.56, 0.46) : vec3(0.42, 0.36, 0.34);
     }
     return bgCol;
 }
@@ -598,7 +598,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     float horizonY = floor(grid.y * 0.46);
     vec2 gloryTop = vec2(grid.x * 0.48 - mx * 2.5, grid.y * 0.88);
-    vec2 gloryBot = vec2(grid.x * 0.49, horizonY - 26.0);
+    vec2 gloryBot = vec2(grid.x * 0.49, horizonY - 54.0);
 
     vec3 col = vec3(0.0);
 
@@ -806,37 +806,43 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
     }
 
-    vec2 jBase = floor(vec2(grid.x * 0.485, horizonY - 26.0));
-    vec2 johnBase = floor(vec2(grid.x * 0.514, horizonY - 25.0));
+    vec2 jBase = floor(vec2(grid.x * 0.478, horizonY - 54.0));
+    vec2 johnBase = floor(vec2(grid.x * 0.522, horizonY - 53.0));
     if (pix.y < horizonY) {
-        float rD = length((pix - (jBase + vec2(4.0, 0.0))) * vec2(0.55, 1.65));
-        float fadeR = exp(-rD / 9.5);
-        float wave = sin(rD * 1.25 - iTime * 2.4) * fadeR;
+        float rD = length((pix - (jBase + vec2(5.0, 0.0))) * vec2(0.50, 1.55));
+        float fadeR = exp(-rD / 12.5);
+        float wave = sin(rD * 1.15 - iTime * 2.4) * fadeR;
         if (wave > 0.24) col = mix(col, vec3(0.82, 0.92, 0.86), 0.38 * smoothstep(0.24, 0.55, wave));
 
         // Subtle golden water reflection warming as the heavenly pulse reaches the river
         float waterWarm = smoothstep(0.68, 0.96, travelK) * sin(travelK * PI);
-        float wSpot = exp(-length((pix - (jBase + vec2(3.0, -2.0))) * vec2(0.45, 1.45)) / 14.0);
+        float wSpot = exp(-length((pix - (jBase + vec2(4.0, -2.5))) * vec2(0.42, 1.45)) / 18.0);
         col += vec3(1.18, 0.98, 0.52) * wSpot * waterWarm * 0.22;
     }
 
     // Jesus (white linen tunic, warm skin, dark hair, delicate golden halo)
     vec2 jp = pix - jBase;
-    float jHd = length(jp - vec2(0.0, 17.5));
-    col += vec3(1.28, 1.12, 0.64) * exp(-jHd / 14.0) * 0.32;
-    if (jHd >= 3.6 && jHd <= 4.6) col += vec3(1.32, 1.16, 0.66) * 0.52;
-    if (jp.y >= 0.0 && jp.y <= 15.0 && abs(jp.x) <= mix(3.8, 2.6, jp.y / 15.0)) col = vec3(0.98, 0.94, 0.86);
-    if (length(jp - vec2(0.0, 17.2)) <= 2.2) col = vec3(0.80, 0.60, 0.46);
-    if (jp.y >= 16.0 && jp.y <= 19.2 && abs(jp.x) <= 2.5 && length(jp - vec2(0.0, 17.2)) > 1.4) col = vec3(0.24, 0.14, 0.09);
+    float jHd = length(jp - vec2(0.0, 24.5));
+    col += vec3(1.28, 1.12, 0.64) * exp(-jHd / 17.0) * 0.30;
+    if (jHd >= 4.6 && jHd <= 5.8) col += vec3(1.32, 1.16, 0.66) * 0.48;
+    if (jp.y >= 0.0 && jp.y <= 21.5 && abs(jp.x) <= mix(5.2, 3.5, jp.y / 21.5)) {
+        col = jp.x < -1.0 && jp.y > 5.0 ? vec3(0.90, 0.86, 0.78) : vec3(0.99, 0.95, 0.88);
+    }
+    if (length(jp - vec2(0.0, 24.5)) <= 3.0) col = vec3(0.82, 0.62, 0.48);
+    if (jp.y >= 22.8 && jp.y <= 27.2 && abs(jp.x) <= 3.4 && length(jp - vec2(0.0, 24.5)) > 1.9) col = vec3(0.24, 0.14, 0.09);
 
     // John the Baptist (camel-hair tunic, wooden staff, gentle blessing hand)
     vec2 bp = pix - johnBase;
-    if (bp.y >= 0.0 && bp.y <= 16.0 && abs(bp.x) <= mix(4.0, 2.8, bp.y / 16.0)) col = vec3(0.40, 0.25, 0.16);
-    if (length(bp - vec2(0.0, 18.0)) <= 2.2) col = vec3(0.76, 0.56, 0.42);
-    if (abs(bp.x - 4.8) < 0.7 && bp.y >= 0.0 && bp.y <= 24.0) col = vec3(0.26, 0.16, 0.10);
-    if (sdSegment(pix, johnBase + vec2(-1.8, 13.5), jBase + vec2(2.8, 18.5 + sin(iTime * 1.5) * 0.5)) <= 0.95) {
-        col = vec3(0.40, 0.25, 0.16);
+    if (bp.y >= 0.0 && bp.y <= 22.5 && abs(bp.x) <= mix(5.4, 3.8, bp.y / 22.5)) {
+        col = bp.x > 1.0 ? vec3(0.34, 0.21, 0.14) : vec3(0.44, 0.28, 0.18);
     }
+    if (length(bp - vec2(0.0, 25.2)) <= 3.0) col = vec3(0.76, 0.56, 0.42);
+    if (bp.y >= 23.5 && bp.y <= 27.8 && abs(bp.x) <= 3.4 && length(bp - vec2(0.0, 25.2)) > 1.9) col = vec3(0.28, 0.18, 0.12);
+    if (abs(bp.x - 6.4) < 0.85 && bp.y >= 0.0 && bp.y <= 32.0) col = vec3(0.26, 0.16, 0.10);
+    if (sdSegment(pix, johnBase + vec2(-2.4, 18.5), jBase + vec2(3.8, 25.5 + sin(iTime * 1.5) * 0.5)) <= 1.15) {
+        col = vec3(0.44, 0.28, 0.18);
+    }
+    if (length(pix - (jBase + vec2(4.0, 25.8 + sin(iTime * 1.5) * 0.5))) < 1.1) col = vec3(0.76, 0.56, 0.42);
 
     // Graceful white dove descending inside the beam + descending golden sparkles
     vec2 dovePos = floor(vec2(grid.x * 0.492, grid.y * 0.66 + sin(iTime * 1.8) * 2.8));
