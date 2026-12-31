@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.16)
+project(pixelscape_native LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+if(WIN32)
+    add_executable(pixelscape-wallpaper WIN32 pixelscape_win.cpp)
+    target_link_libraries(pixelscape-wallpaper PRIVATE opengl32 shell32 user32 gdi32)
+    if(MSVC)
+        target_compile_options(pixelscape-wallpaper PRIVATE /O2 /W3)
+    else()
+        target_compile_options(pixelscape-wallpaper PRIVATE -O2 -Wall -Wextra)
+    endif()
+else()
+    add_executable(render_shader ../render_shader.cpp)
+    target_link_libraries(render_shader PRIVATE EGL GLESv2)
+endif()

@@ -1,0 +1,46 @@
+name: Build Pixelscape Releases
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build & test deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ libegl1-mesa-dev libgles2-mesa-dev python3
+      - name: Build render_shader
+        run: make
+      - name: Verify vault manifest & Python syntax
+        run: |
+          python3 -m py_compile pixelscape.py
+          python3 -c "import json, pathlib; d=json.loads(pathlib.Path('vault.json').read_text(encoding='utf-8')); assert len(d['shaders'])>=20; assert all(pathlib.Path(s['file']).is_file() and pathlib.Path(s['thumbnail']).is_file() for s in d['shaders']); print('Shaders OK:', len(d['shaders']))"
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure native Win32 wallpaper engine
+        run: cmake -S native -B build-win
+      - name: Build pixelscape-wallpaper.exe (zero external deps!)
+        run: cmake --build build-win --config Release
+      - name: Package portable Windows zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/Pixelscape-Windows-x64 | Out-Null
+          Copy-Item build-win/Release/pixelscape-wallpaper.exe dist/Pixelscape-Windows-x64/
+          Copy-Item vault.json, README.md, LICENSE dist/Pixelscape-Windows-x64/
+          Copy-Item -Recurse library, thumbnails dist/Pixelscape-Windows-x64/
+          Compress-Archive -Path dist/Pixelscape-Windows-x64 -DestinationPath Pixelscape-Windows-x64.zip
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pixelscape-Windows-x64
+          path: Pixelscape-Windows-x64.zip

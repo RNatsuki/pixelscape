@@ -56,7 +56,17 @@ Para instalarlo en el sistema:
 sudo make install
 ```
 
-### Requisitos en KDE Plasma
+### Windows 10 / 11 *(nativo, sin Lively ni Wallpaper Engine)*
+Pixelscape incluye su propio motor nativo en **C++ / Win32 + OpenGL 3.3** ([native/pixelscape_win.cpp](native/pixelscape_win.cpp)) que se acopla directamente detrás de los iconos del escritorio (`WorkerW`) e integra un menú en la **bandeja del sistema** para cambiar entre los 20 paisajes en vivo, pausar o elegir al azar — **cero herramientas externas**.
+
+- **Compilación automática en GitHub Actions**: cada push a `main` o tag `v*` genera `Pixelscape-Windows-x64.zip` listo para descomprimir y ejecutar `pixelscape-wallpaper.exe`.
+- **Compilar manualmente en Windows (MSVC / CMake)**:
+  ```powershell
+  cmake -S native -B build-win
+  cmake --build build-win --config Release
+  ```
+
+### Requisitos en Linux / KDE Plasma
 Instala el plugin **Shader Wallpaper** (`online.knowmad.shaderwallpaper`):
 *Clic derecho en el escritorio → Configurar escritorio y fondo de pantalla → Obtener nuevos complementos → Shader Wallpaper*.
 
