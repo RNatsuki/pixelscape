@@ -805,90 +805,87 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (abs(pix.x - (s3Foot.x + 2.5)) < 0.65 && pix.y >= s3Foot.y && pix.y <= s3Foot.y + 22.0) col = vec3(0.06, 0.04, 0.06);
     if (abs(pix.x - (s3Foot.x + 2.5)) <= 0.75 && pix.y > s3Foot.y + 22.0 && pix.y <= s3Foot.y + 25.0) col = vec3(0.90, 0.78, 0.62);
 
-    // Two Roman soldiers between the left and central crosses engaged in a fierce tug-of-war over the white linen cloth
-    vec2 rAFootBase = floor(vec2(grid.x * 0.410, calvaryH(grid, grid.x * 0.410) - 1.0));
-    vec2 rBFootBase = floor(vec2(grid.x * 0.458, calvaryH(grid, grid.x * 0.458) - 1.0));
+    // Two Roman soldiers tucked slightly lower between left and central crosses (subtle secondary detail)
+    vec2 rAFootBase = floor(vec2(grid.x * 0.412, calvaryH(grid, grid.x * 0.412) - 4.0));
+    vec2 rBFootBase = floor(vec2(grid.x * 0.454, calvaryH(grid, grid.x * 0.454) - 4.0));
 
-    // Asymmetric tug-of-war rhythm: sharp heave left, tension hold, sharp heave right, brief release
-    float tugRaw = sin(iTime * 2.6) + 0.38 * sin(iTime * 5.2 - 0.5);
-    float tugBias = clamp(tugRaw * 0.85, -1.2, 1.2);          // shifts cloth left (-) or right (+)
-    float tension = clamp(pow(abs(sin(iTime * 2.6)), 0.7), 0.0, 1.0); // 1 = snapped taut, 0 = momentary sag
-    float heavePulse = pow(max(0.0, abs(sin(iTime * 2.6))), 6.0);
+    // Calmer tug-of-war rhythm so it reads gracefully without stealing focus from the central cross
+    float tugRaw = sin(iTime * 1.9) + 0.30 * sin(iTime * 3.8 - 0.5);
+    float tugBias = clamp(tugRaw * 0.55, -0.75, 0.75);
+    float tension = clamp(pow(abs(sin(iTime * 1.9)), 0.8), 0.0, 1.0);
+    float heavePulse = pow(max(0.0, abs(sin(iTime * 1.9))), 6.0);
 
-    // Whole-body recoil shift & backward brace lean
-    float shiftA = -tension * 1.4 + tugBias * 1.1;
-    float shiftB =  tension * 1.4 + tugBias * 1.1;
+    float shiftA = -tension * 0.85 + tugBias * 0.65;
+    float shiftB =  tension * 0.85 + tugBias * 0.65;
     vec2 rAFoot = floor(rAFootBase + vec2(shiftA, 0.0));
     vec2 rBFoot = floor(rBFootBase + vec2(shiftB, 0.0));
-    float leanA = -0.9 * tension - max(0.0, -tugBias) * 0.85; // leans backward (left) while pulling
-    float leanB =  0.9 * tension + max(0.0,  tugBias) * 0.85; // leans backward (right) while pulling
+    float leanA = -0.58 * tension - max(0.0, -tugBias) * 0.55;
+    float leanB =  0.58 * tension + max(0.0,  tugBias) * 0.55;
 
-    // Articulated Roman Soldier A (left): braced legs, leaning torso, bobbing crested helmet, two-segment arms
-    vec2 rAHip = rAFoot + vec2(0.0, 5.2);
-    vec2 rAShoulder = rAHip + vec2(leanA * 1.6, 5.6);
-    vec2 rAHead = rAShoulder + vec2(leanA * 0.65, 2.7 - heavePulse * 0.4);
-    vec2 rAFootF = rAFoot + vec2(2.6, 0.0);
-    vec2 rAFootB = rAFoot + vec2(-2.2, 0.0);
-    vec2 handA = rAShoulder + vec2(4.4 + tugBias * 0.35 - tension * 0.6, -0.8 + heavePulse * 0.5);
-    vec2 elbowA = mix(rAShoulder, handA, 0.5) + vec2(-0.3, -1.0);
+    // Articulated Roman Soldier A (left, slightly smaller scale)
+    vec2 rAHip = rAFoot + vec2(0.0, 4.2);
+    vec2 rAShoulder = rAHip + vec2(leanA * 1.25, 4.5);
+    vec2 rAHead = rAShoulder + vec2(leanA * 0.5, 2.2 - heavePulse * 0.25);
+    vec2 rAFootF = rAFoot + vec2(2.0, 0.0);
+    vec2 rAFootB = rAFoot + vec2(-1.7, 0.0);
+    vec2 handA = rAShoulder + vec2(3.5 + tugBias * 0.25 - tension * 0.4, -0.6 + heavePulse * 0.3);
+    vec2 elbowA = mix(rAShoulder, handA, 0.5) + vec2(-0.2, -0.8);
     vec3 romCol = vec3(0.055, 0.036, 0.062);
 
-    if (sdSegment(pix, rAHip, rAFootF) <= 1.25 || sdSegment(pix, rAHip, rAFootB) <= 1.25 ||
-        sdSegment(pix, rAHip, rAShoulder) <= 2.35 ||
-        length((pix - rAHead) * vec2(1.0, 0.92)) <= 2.05 ||
-        sdSegment(pix, rAShoulder, elbowA) <= 1.05 || sdSegment(pix, elbowA, handA) <= 1.0) {
+    if (sdSegment(pix, rAHip, rAFootF) <= 1.05 || sdSegment(pix, rAHip, rAFootB) <= 1.05 ||
+        sdSegment(pix, rAHip, rAShoulder) <= 1.95 ||
+        length((pix - rAHead) * vec2(1.0, 0.92)) <= 1.7 ||
+        sdSegment(pix, rAShoulder, elbowA) <= 0.88 || sdSegment(pix, elbowA, handA) <= 0.85) {
         col = romCol;
     }
-    // Crimson helmet crest jolting slightly on each yank
-    if (length((pix - (rAHead + vec2(leanA * 0.35 - 0.2, 2.1))) * vec2(0.65, 1.35)) <= 1.25) {
-        col = vec3(0.58, 0.12, 0.14);
+    if (length((pix - (rAHead + vec2(leanA * 0.3 - 0.15, 1.7))) * vec2(0.7, 1.35)) <= 1.0) {
+        col = vec3(0.38, 0.09, 0.11);
     }
 
-    // Articulated Roman Soldier B (right): mirrored braced stance & backward heave
-    vec2 rBHip = rBFoot + vec2(0.0, 5.2);
-    vec2 rBShoulder = rBHip + vec2(leanB * 1.6, 5.6);
-    vec2 rBHead = rBShoulder + vec2(leanB * 0.65, 2.7 - heavePulse * 0.4);
-    vec2 rBFootF = rBFoot + vec2(-2.6, 0.0);
-    vec2 rBFootB = rBFoot + vec2(2.2, 0.0);
-    vec2 handB = rBShoulder + vec2(-4.4 + tugBias * 0.35 + tension * 0.6, -0.8 + heavePulse * 0.5);
-    vec2 elbowB = mix(rBShoulder, handB, 0.5) + vec2(0.3, -1.0);
+    // Articulated Roman Soldier B (right, slightly smaller scale)
+    vec2 rBHip = rBFoot + vec2(0.0, 4.2);
+    vec2 rBShoulder = rBHip + vec2(leanB * 1.25, 4.5);
+    vec2 rBHead = rBShoulder + vec2(leanB * 0.5, 2.2 - heavePulse * 0.25);
+    vec2 rBFootF = rBFoot + vec2(-2.0, 0.0);
+    vec2 rBFootB = rBFoot + vec2(1.7, 0.0);
+    vec2 handB = rBShoulder + vec2(-3.5 + tugBias * 0.25 + tension * 0.4, -0.6 + heavePulse * 0.3);
+    vec2 elbowB = mix(rBShoulder, handB, 0.5) + vec2(0.2, -0.8);
 
-    if (sdSegment(pix, rBHip, rBFootF) <= 1.25 || sdSegment(pix, rBHip, rBFootB) <= 1.25 ||
-        sdSegment(pix, rBHip, rBShoulder) <= 2.35 ||
-        length((pix - rBHead) * vec2(1.0, 0.92)) <= 2.05 ||
-        sdSegment(pix, rBShoulder, elbowB) <= 1.05 || sdSegment(pix, elbowB, handB) <= 1.0) {
+    if (sdSegment(pix, rBHip, rBFootF) <= 1.05 || sdSegment(pix, rBHip, rBFootB) <= 1.05 ||
+        sdSegment(pix, rBHip, rBShoulder) <= 1.95 ||
+        length((pix - rBHead) * vec2(1.0, 0.92)) <= 1.7 ||
+        sdSegment(pix, rBShoulder, elbowB) <= 0.88 || sdSegment(pix, elbowB, handB) <= 0.85) {
         col = romCol;
     }
-    if (length((pix - (rBHead + vec2(leanB * 0.35 + 0.2, 2.1))) * vec2(0.65, 1.35)) <= 1.25) {
-        col = vec3(0.58, 0.12, 0.14);
+    if (length((pix - (rBHead + vec2(leanB * 0.3 + 0.15, 1.7))) * vec2(0.7, 1.35)) <= 1.0) {
+        col = vec3(0.38, 0.09, 0.11);
     }
 
-    // Tiny dust puffs kicking up at their braced heels during strong heaves
-    if (heavePulse > 0.25) {
-        vec2 dustA = rAFootF + vec2(0.8, 1.0 + heavePulse * 1.5);
-        vec2 dustB = rBFootF + vec2(-0.8, 1.0 + heavePulse * 1.5);
-        if (length(pix - dustA) < 1.3 || length(pix - dustB) < 1.3) {
-            col = mix(col, vec3(0.58, 0.42, 0.34), heavePulse * 0.65);
+    // Faint dust puff at braced heels during strong heaves
+    if (heavePulse > 0.38) {
+        vec2 dustA = rAFootF + vec2(0.6, 0.8 + heavePulse * 1.0);
+        vec2 dustB = rBFootF + vec2(-0.6, 0.8 + heavePulse * 1.0);
+        if (length(pix - dustA) < 1.0 || length(pix - dustB) < 1.0) {
+            col = mix(col, vec3(0.36, 0.24, 0.20), heavePulse * 0.38);
         }
     }
 
-    // White linen sheet stretched tightly between both Romans with dynamic sag, snap ripple & folds
+    // Softened twilight linen cloth so it blends harmoniously without competing with the central cross
     if (pix.x >= handA.x - 0.5 && pix.x <= handB.x + 0.5) {
         float uCloth = clamp((pix.x - handA.x) / max(1.0, handB.x - handA.x), 0.0, 1.0);
-        // Tightens straighter when tension is high, sags deeper between pulls
-        float sagAmp = mix(3.4, 0.55, tension);
-        float snapVib = sin(uCloth * 22.0 + iTime * 18.0) * 0.28 * tension;
+        float sagAmp = mix(2.6, 0.45, tension);
+        float snapVib = sin(uCloth * 20.0 + iTime * 14.0) * 0.20 * tension;
         float sag = sin(uCloth * PI) * sagAmp;
-        float topY = mix(handA.y, handB.y, uCloth) + 0.7 - sag * 0.55 + snapVib;
-        float thickness = mix(5.8, 3.6, tension) + sin(uCloth * PI) * (1.5 - tension * 0.8);
-        float billow = sin(iTime * 3.8 + uCloth * 7.0) * mix(0.75, 0.22, tension);
+        float topY = mix(handA.y, handB.y, uCloth) + 0.5 - sag * 0.52 + snapVib;
+        float thickness = mix(4.2, 2.8, tension) + sin(uCloth * PI) * (1.1 - tension * 0.6);
+        float billow = sin(iTime * 3.0 + uCloth * 6.0) * mix(0.55, 0.16, tension);
         float botY = topY - thickness + billow;
         if (pix.y <= topY && pix.y >= botY) {
-            float fold = sin(uCloth * (11.0 + tension * 6.0) + iTime * 3.2) * (0.09 + tension * 0.05);
+            float fold = sin(uCloth * (10.0 + tension * 5.0) + iTime * 2.5) * 0.06;
             float topLit = smoothstep(botY, topY, pix.y);
-            vec3 cShade = vec3(0.60, 0.52, 0.49);
-            vec3 cBright = mix(vec3(0.95, 0.88, 0.76), vec3(1.06, 0.99, 0.86), tension * 0.45);
-            col = mix(cShade, cBright, clamp(topLit * 0.76 + 0.18 + fold, 0.0, 1.0));
+            vec3 cShade = vec3(0.38, 0.31, 0.32);
+            vec3 cBright = mix(vec3(0.62, 0.54, 0.48), vec3(0.68, 0.60, 0.52), tension * 0.4);
+            col = mix(cShade, cBright, clamp(topLit * 0.72 + 0.18 + fold, 0.0, 1.0));
         }
     }
 
