@@ -6,7 +6,7 @@
 
 ## Características
 
-- **23 paisajes y escenas pixel-art incluidos**, compilados y verificados en OpenGL ES 3.0 sin raymarching 3D pesado (ideales para laptops e iGPUs).
+- **25 paisajes y escenas pixel-art incluidos**, compilados y verificados en OpenGL ES 3.0 sin raymarching 3D pesado (ideales para laptops e iGPUs).
 - **Interfaz retro pixel-art en GTK4 + Libadwaita** con tipografía **GohuFont**, estética de monitor CRT, buscador en vivo (`Ctrl+F`) sin distinción de acentos, filtros por categoría (`TODOS`, `★ FAV`, `PAISAJES`, `ESPACIO`, `CUSTOM`) y botón de fondo aleatorio (`🎲 AZAR`).
 - **Editor GLSL integrado** con compilación y generación de miniaturas offline en 1 clic (`render_shader`).
 - **Aplicación directa en KDE Plasma 6** sobre el plugin *Shader Wallpaper* (`online.knowmad.shaderwallpaper`).
@@ -14,10 +14,12 @@
 
 ---
 
-## Galería incluida (23 shaders)
+## Galería incluida (25 shaders)
 
 | Paisaje | Vista previa |
 |---|---|
+| **La Ascensión (Monte de los Olivos)** — Cielo abriéndose en rayos y nubes, Jesús ascendiendo, 11 apóstoles, 2 ángeles y Jerusalén | ![](thumbnails/the-ascension.png) |
+| **El Bautismo en el Río Jordán** — Haz de luz sobre el río curvo, Jesús y Juan con ondas, paloma blanca, palmeras y juncos | ![](thumbnails/baptism-in-the-jordan.png) |
 | **La Última Cena (El Cenáculo)** — 3 ventanales arqueados, candelabros, tapices, cáliz, panes, Jesús y los 12 apóstoles | ![](thumbnails/the-last-supper.png) |
 | **El Sermón de la Montaña** — Amanecer sobre el Mar de Galilea, barcas, olivo, multitud, lirios, amapolas y palomas | ![](thumbnails/sermon-on-the-mount.png) |
 | **Monte Gólgota (La Crucifixión)** — Eclipse crepuscular, tres cruces, rayos de luz, Jerusalén amurallada, brasero, María y Juan y paloma blanca | ![](thumbnails/golgotha-crucifixion.png) |

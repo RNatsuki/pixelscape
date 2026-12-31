@@ -2,6 +2,38 @@
   "activeId": "golgotha-crucifixion",
   "shaders": [
     {
+      "id": "the-ascension",
+      "name": "La Ascensión (Monte de los Olivos)",
+      "description": "Cielo abierto en nubes luminosas y rayos dorados sobre el Monte de los Olivos, Jesús ascendiendo con halo y brazos extendidos, 11 apóstoles, 2 ángeles de blanco, Jerusalén al fondo y palomas.",
+      "file": "library/the-ascension.frag",
+      "thumbnail": "thumbnails/the-ascension.png",
+      "fps": 24,
+      "speed": 0.78,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "sacred",
+        "ascension"
+      ]
+    },
+    {
+      "id": "baptism-in-the-jordan",
+      "name": "El Bautismo en el Río Jordán",
+      "description": "Amanecer abriéndose en un haz de luz sobre el río Jordán con orillas curvas de arena, Jesús y Juan con ondas concéntricas en el agua, paloma blanca descendiendo, palmeras datileras y juncos.",
+      "file": "library/baptism-in-the-jordan.frag",
+      "thumbnail": "thumbnails/baptism-in-the-jordan.png",
+      "fps": 24,
+      "speed": 0.8,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "sacred",
+        "jordan"
+      ]
+    },
+    {
       "id": "the-last-supper",
       "name": "La Última Cena (El Cenáculo)",
       "description": "Interior del Cenáculo con 3 ventanales arqueados hacia el anochecer de Judea, techo artesonado, candelabros de bronce, tapices carmesí, cáliz dorado, panes, Jesús centrado con halo y los 12 apóstoles.",
