@@ -79,5 +79,8 @@ Instala el plugin **Shader Wallpaper** (`online.knowmad.shaderwallpaper`):
 ## Contribuir con nuevos paisajes
 ¿Quieres crear tu propio paisaje pixel-art y añadirlo a la colección? Revisa **[CONTRIBUTING.md](CONTRIBUTING.md)** y usa la plantilla **[templates/starter-landscape.frag](templates/starter-landscape.frag)**.
 
+## Roadmap
+Consulta **[ROADMAP.md](ROADMAP.md)** para conocer los planes futuros, incluyendo el desarrollo de **Pixelscape Studio** (editor visual por capas para crear fondos sin escribir GLSL).
+
 ## Licencia
 MIT — Consulta [LICENSE](LICENSE).
