@@ -6,6 +6,10 @@ on:
     tags: ['v*']
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   verify-linux:
@@ -15,13 +19,25 @@ jobs:
       - name: Install build & test deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y g++ libegl1-mesa-dev libgles2-mesa-dev libx11-dev libgl-dev python3
-      - name: Build render_shader
+          sudo apt-get install -y g++ libegl1-mesa-dev libgles2-mesa-dev libx11-dev libgl-dev ffmpeg desktop-file-utils squashfs-tools curl
+      - name: Build render_shader & pixelscape-x11
         run: make
       - name: Verify vault manifest & Python syntax
         run: |
           python3 -m py_compile pixelscape.py
           python3 -c "import json, pathlib; d=json.loads(pathlib.Path('vault.json').read_text(encoding='utf-8')); assert len(d['shaders'])>=20; assert all(pathlib.Path(s['file']).is_file() and pathlib.Path(s['thumbnail']).is_file() for s in d['shaders']); print('Shaders OK:', len(d['shaders']))"
+      - name: Build Linux AppImage
+        run: |
+          curl -fsSL -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+          sudo mv /tmp/appimagetool /usr/local/bin/appimagetool
+          chmod +x packaging/build_appimage.sh
+          ./packaging/build_appimage.sh
+      - name: Upload Linux AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pixelscape-Linux-AppImage
+          path: Pixelscape-x86_64.AppImage
 
   build-windows:
     runs-on: windows-latest
@@ -44,3 +60,19 @@ jobs:
         with:
           name: Pixelscape-Windows-x64
           path: Pixelscape-Windows-x64.zip
+
+  publish-release:
+    needs: [verify-linux, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/Pixelscape-Windows-x64/Pixelscape-Windows-x64.zip
+            artifacts/Pixelscape-Linux-AppImage/Pixelscape-x86_64.AppImage
