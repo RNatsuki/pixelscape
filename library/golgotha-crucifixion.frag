@@ -613,15 +613,15 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
     }
 
-    // Wooden ladder leaning near right cross + hyssop reed resting upright
-    vec2 ladA = cRightBase + vec2(10.0, 0.0);
-    vec2 ladB = cRightBase + vec2(17.0, 22.0);
+    // Wooden ladder leaning solidly inward against the right cross's crossbar
+    vec2 ladA = cRightBase + vec2(15.5, -4.0);
+    vec2 ladB = cRightBase + vec2(8.0, 40.0);
     float dRail1 = sdSegment(pix, ladA, ladB);
-    float dRail2 = sdSegment(pix, ladA + vec2(5.0, 0.0), ladB + vec2(5.0, 0.0));
+    float dRail2 = sdSegment(pix, ladA + vec2(4.0, 0.0), ladB + vec2(4.0, 0.0));
     bool onRung = false;
-    for (int r = 1; r <= 5; ++r) {
-        float rf = float(r) / 6.0;
-        if (sdSegment(pix, mix(ladA, ladB, rf), mix(ladA + vec2(5.0, 0.0), ladB + vec2(5.0, 0.0), rf)) <= 0.55) {
+    for (int r = 1; r <= 7; ++r) {
+        float rf = float(r) / 8.0;
+        if (sdSegment(pix, mix(ladA, ladB, rf), mix(ladA + vec2(4.0, 0.0), ladB + vec2(4.0, 0.0), rf)) <= 0.55) {
             onRung = true;
         }
     }
