@@ -343,8 +343,16 @@ vec3 renderCaveInterior(vec2 pix, vec2 doorC, float doorHW, float doorRectH) {
     // Organic warm golden bounce-light following the arched stone opening
     vec2 archRef = dp - vec2(0.0, clamp(dp.y, -28.0, doorRectH));
     float archDist = max(0.0, length(archRef) - doorHW);
-    float rimGlow = exp(-archDist / 16.5);
-    cave += vec3(0.78, 0.52, 0.24) * rimGlow * 0.54;
+    float rimGlow = exp(-archDist / 20.0);
+    cave += vec3(0.78, 0.52, 0.24) * rimGlow * 0.56;
+
+    // Carved limestone ceiling vaulting ribs & warm dawn bounce across the upper cave
+    if (dp.y > doorRectH + 12.0) {
+        float vaultRib = abs(sin((dp.x * 0.045) + dp.y * 0.02));
+        if (vaultRib < 0.14) cave *= 0.84;
+        float ceilBounce = exp(-abs(dp.x) / 145.0) * smoothstep(doorRectH + 12.0, doorRectH + 85.0, dp.y);
+        cave += vec3(0.18, 0.11, 0.06) * ceilBounce;
+    }
 
     // Subtle carved stone voussoirs (arch stones) framing the doorway
     if (archDist > 0.0 && archDist < 12.0 && dp.y > -20.0) {
@@ -645,17 +653,17 @@ vec3 renderCaveCeilingAndDrippingWater(vec2 pix, vec2 grid, vec2 doorC, float do
 
     // Small stone puddle on the floor with gentle expanding pixel ripple
     vec2 pudP = pix - vec2(dripX, puddleY);
-    float pudD = length(pudP * vec2(0.45, 1.45));
-    if (pudD < 6.5) {
-        vec3 pCol = mix(vec3(0.10, 0.14, 0.18), vec3(0.24, 0.30, 0.34), 0.5);
+    float pudD = length(pudP * vec2(0.50, 1.45));
+    if (pudD < 5.5) {
+        vec3 pCol = mix(vec3(0.12, 0.13, 0.16), vec3(0.22, 0.24, 0.28), 0.5);
         if (dripCycle >= 0.72) {
             float ripT = (dripCycle - 0.72) / 0.28;
-            float ringD = abs(pudD - ripT * 6.0);
+            float ringD = abs(pudD - ripT * 5.2);
             if (ringD < 0.75) {
-                pCol += vec3(0.32, 0.38, 0.44) * (1.0 - ripT);
+                pCol += vec3(0.32, 0.36, 0.42) * (1.0 - ripT);
             }
         }
-        col = pCol;
+        col = mix(col, pCol, smoothstep(5.5, 1.8, pudD) * 0.78);
     }
 
     // Discarded wooden Roman spear shaft leaning quietly in the far-right corner shadow
@@ -935,8 +943,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 mouse = (iMouse.x > 0.0 || iMouse.y > 0.0) ? (iMouse.xy / iResolution.xy - 0.5) * 2.0 : vec2(0.0);
 
     vec2 doorC = floor(vec2(grid.x * 0.52 - mouse.x * 3.0, grid.y * 0.44));
-    float doorHW = 62.0;
-    float doorRectH = 44.0;
+    float doorHW = 70.0;
+    float doorRectH = 48.0;
     vec2 dp = pix - doorC;
     float edgeNoise = (vnoise(pix * 0.14) - 0.5) * 6.5;
 
