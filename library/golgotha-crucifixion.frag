@@ -703,23 +703,6 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             hillCol = mix(vec3(0.02, 0.015, 0.03), vec3(0.55, 0.28, 0.14), 0.22 + 0.55 * tremor);
         }
 
-        // Rock-cut garden tomb carved into the far-right lower slope with rolled circular stone
-        vec2 tombC = floor(vec2(grid.x * 0.80, calvaryH(grid, grid.x * 0.80) - 10.0));
-        vec2 tp = pix - tombC;
-        if (length((tp - vec2(0.0, 0.5)) * vec2(0.82, 0.92)) < 5.6 && tp.y > -4.5) {
-            hillCol = vec3(0.18, 0.11, 0.13);
-            if (tp.y > 4.0) hillCol += vec3(0.18, 0.11, 0.09);
-        }
-        if ((abs(tp.x) <= 2.6 && tp.y >= -4.2 && tp.y <= 0.2) || (length(tp - vec2(0.0, 0.2)) <= 2.6 && tp.y >= 0.0)) {
-            hillCol = vec3(0.025, 0.02, 0.045);
-        }
-        // Circular rolled stone resting beside tomb doorway
-        vec2 stoneC = tombC + vec2(5.4, -1.5);
-        float stD = length(pix - stoneC);
-        if (stD <= 3.0) {
-            hillCol = stD > 2.2 ? vec3(0.24, 0.16, 0.15) : vec3(0.13, 0.08, 0.10);
-        }
-
         // Warm rim-light along top crest from golden horizon break
         float rimW = smoothstep(ch - 3.5, ch, pix.y);
         float centerRim = exp(-abs(pix.x - grid.x * 0.50) / 110.0);
@@ -968,6 +951,24 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (length(pix - ep) < 0.7) {
             col += mix(vec3(1.35, 0.88, 0.32), vec3(1.10, 0.40, 0.10), eLife) * (1.0 - eLife * 0.85);
         }
+    }
+
+    // Rock-cut garden tomb on the far-right hill crest (clear silhouette + rim-lit facade & rolled stone)
+    vec2 tombC = floor(vec2(grid.x * 0.905, calvaryH(grid, grid.x * 0.905) - 1.0));
+    vec2 tp = pix - tombC;
+    if (length((tp - vec2(0.0, 2.5)) * vec2(0.72, 0.86)) < 7.8 && tp.y >= -2.5) {
+        vec3 tRock = tp.y > 7.5 ? vec3(0.42, 0.24, 0.18) : (tp.y > 4.0 ? vec3(0.24, 0.14, 0.15) : vec3(0.14, 0.085, 0.11));
+        col = tRock;
+    }
+    // Dark arched tomb doorway
+    if ((abs(tp.x) <= 3.1 && tp.y >= -2.0 && tp.y <= 2.4) || (length(tp - vec2(0.0, 2.4)) <= 3.1 && tp.y >= 2.0)) {
+        col = vec3(0.025, 0.018, 0.04);
+    }
+    // Distinct circular millstone rolled beside the tomb entrance with warm rim edge
+    vec2 stoneC = tombC + vec2(6.8, 1.5);
+    float stD = length(pix - stoneC);
+    if (stD <= 4.1) {
+        col = stD > 3.0 ? vec3(0.38, 0.24, 0.19) : vec3(0.17, 0.105, 0.12);
     }
 
     // Small Roman guard tent on lower-left slope with gently rippling flap & entrance lantern
