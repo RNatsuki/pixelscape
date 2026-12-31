@@ -940,6 +940,26 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     }
     col += vec3(1.14, 0.58, 0.18) * exp(-flDist / 18.0) * 0.48 * torchFlick;
 
+    // Delicate crimson 1-pixel droplets falling slowly from the nails in Jesus' hands down to the hill crest
+    for (int h = 0; h < 2; ++h) {
+        vec2 nailP = cCenterBase + vec2(h == 0 ? -17.8 : 17.8, 51.6);
+        float groundY = calvaryH(grid, nailP.x);
+        float fallH = max(4.0, nailP.y - groundY);
+        // Subtle dark crimson pixel stain where droplets meet the ground
+        if (abs(pix.x - floor(nailP.x)) <= 1.2 && abs(pix.y - groundY) <= 0.8) {
+            col = mix(col, vec3(0.46, 0.04, 0.06), 0.72);
+        }
+        // Two staggered falling 1-pixel drops per hand with natural gravity acceleration
+        for (int d = 0; d < 2; ++d) {
+            float phase = mod(iTime * 0.42 + float(h) * 0.48 + float(d) * 0.50, 1.0);
+            float dropY = nailP.y - phase * phase * fallH;
+            vec2 dropP = floor(vec2(nailP.x + sin(phase * 3.0 + float(h)) * 0.35, dropY));
+            if (pix.x == dropP.x && pix.y == dropP.y) {
+                col = vec3(0.76, 0.06, 0.09);
+            }
+        }
+    }
+
     // Rising glowing embers from the brazier
     for (int i = 0; i < 10; ++i) {
         float fi = float(i);
