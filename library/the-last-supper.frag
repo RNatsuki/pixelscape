@@ -710,26 +710,31 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             }
         }
 
-        // Expressive animated gesturing hands & forearms for apostles + Jesus' blessing arms
+        // Expressive animated gesturing hands & forearms for apostles + Jesus' rhythmic blessing motion
         if (isJ) {
-            if (sdSegment(pix, seatP + vec2(-3.5, 11.0), seatP + vec2(-7.5, 6.0)) <= 1.05 ||
-                sdSegment(pix, seatP + vec2( 3.5, 11.0), seatP + vec2( 7.5, 6.0)) <= 1.05) {
+            float jBlessL = sin(iTime * 1.4) * 1.1;
+            float jBlessR = sin(iTime * 1.4 + 0.6) * 1.2;
+            vec2 hL = seatP + vec2(-7.5, 6.2 + jBlessL);
+            vec2 hR = seatP + vec2( 7.5, 6.4 + jBlessR);
+            if (sdSegment(pix, seatP + vec2(-3.5, 11.0), hL) <= 1.05 ||
+                sdSegment(pix, seatP + vec2( 3.5, 11.0), hR) <= 1.05) {
                 col = vec3(0.58, 0.14, 0.16);
             }
-            if (length(pix - (seatP + vec2(-7.8, 5.6))) < 1.15 || length(pix - (seatP + vec2(7.8, 5.6))) < 1.15) {
+            if (length(pix - (hL + vec2(-0.3, -0.3))) < 1.15 || length(pix - (hR + vec2(0.3, -0.3))) < 1.15) {
                 col = vec3(0.78, 0.60, 0.46);
             }
-        } else if (i == 1 || i == 2 || i == 3 || i == 5 || i == 8 || i == 9 || i == 10 || i == 11) {
-            float gY = 7.2 + sin(iTime * 2.1 + float(i) * 1.7) * 1.4;
-            float gX = (i < 6 ? 4.8 : -4.8);
+        } else if (i == 0 || i == 1 || i == 2 || i == 3 || i == 5 || i == 8 || i == 9 || i == 10 || i == 11 || i == 12) {
+            float gY = 7.2 + sin(iTime * 2.2 + float(i) * 1.7) * 1.6;
+            float gX = (i < 6 ? 4.8 : -4.8) + sin(iTime * 1.6 + float(i)) * 0.65;
             vec2 sh = seatP + vec2(gX * 0.45, 10.5);
             vec2 hdP = seatP + vec2(gX, gY);
             if (sdSegment(pix, sh, hdP) <= 0.85) col *= 1.06;
             if (length(pix - hdP) < 1.15) col = vec3(0.76, 0.58, 0.44);
         }
-        // Judas clutching the silver pouch near his chest
+        // Judas subtly shifting & clutching the silver pouch near his chest
         if (i == 4) {
-            if (length(pix - (seatP + vec2(2.6, 7.2))) < 1.2) col = vec3(0.74, 0.56, 0.42);
+            float judSway = sin(iTime * 1.2) * 0.4;
+            if (length(pix - (seatP + vec2(2.6 + judSway, 7.2))) < 1.2) col = vec3(0.74, 0.56, 0.42);
         }
     }
 
@@ -800,7 +805,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (abs(pix.x - cupC.x) <= 2.4 && pix.y >= cupC.y && pix.y <= cupC.y + 1.2) col = vec3(0.84, 0.62, 0.22);
     if (abs(pix.x - cupC.x) <= 0.8 && pix.y > cupC.y + 1.2 && pix.y <= cupC.y + 3.4) col = vec3(0.92, 0.72, 0.26);
     if (abs(pix.x - cupC.x) <= 3.0 && pix.y > cupC.y + 3.4 && pix.y <= cupC.y + 6.4) {
-        col = pix.y > cupC.y + 5.2 ? vec3(0.68, 0.08, 0.14) : vec3(0.98, 0.78, 0.28);
+        vec3 wineRim = vec3(0.68, 0.08, 0.14) * (0.9 + 0.15 * sin(iTime * 3.4 + pix.x));
+        col = pix.y > cupC.y + 5.2 ? wineRim : vec3(0.98, 0.78, 0.28);
     }
     if ((abs(pix.x - (cupC.x - 3.4)) < 0.7 || abs(pix.x - (cupC.x + 3.4)) < 0.7) &&
         pix.y >= cupC.y + 3.8 && pix.y <= cupC.y + 5.8) {
@@ -949,11 +955,12 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (length(pix - ep) < 0.72) col += vec3(1.32, 0.86, 0.30) * (1.0 - eLife);
     }
 
-    // Tiny sleeping tabby cat curled warmly beside the brazier with gentle tail tip twitch
+    // Tiny sleeping tabby cat curled warmly beside the brazier with gentle breathing & tail-tip twitch
     vec2 catP = brP + vec2(-12.0, -2.0);
-    if (length((pix - catP) * vec2(0.75, 1.3)) < 3.1) col = vec3(0.32, 0.22, 0.18);
+    float catBreath = sin(iTime * 1.9) * 0.35;
+    if (length((pix - (catP + vec2(0.0, catBreath * 0.5))) * vec2(0.75, 1.3 - catBreath * 0.12)) < 3.1) col = vec3(0.32, 0.22, 0.18);
     if (length(pix - (catP + vec2(-2.2, 1.6))) < 1.35) col = vec3(0.36, 0.25, 0.20);
-    float tailTwitch = sin(iTime * 2.5) * 0.6;
+    float tailTwitch = sin(iTime * 2.8) * 0.85;
     if (length(pix - (catP + vec2(3.4, 0.5 + tailTwitch))) < 0.85) col = vec3(0.32, 0.22, 0.18);
 
     // Carved wooden bench end-caps flanking the outer ends of the table
