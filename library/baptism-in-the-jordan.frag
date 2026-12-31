@@ -231,7 +231,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             float sand = smoothstep(10.0, 0.0, dEdge);
             float patchN = fbm3(vec2(pix.x * 0.06, pix.y * 0.13));
             float blade = hash12(pix * 0.9);
-            vec3 gCol = mix(vec3(0.42, 0.56, 0.24), vec3(0.14, 0.30, 0.15), clamp(wy * 0.85, 0.0, 1.0));
+            float cShadow = 0.90 + 0.10 * sin(pix.x * 0.025 - iTime * 0.30);
+            vec3 gCol = mix(vec3(0.42, 0.56, 0.24), vec3(0.14, 0.30, 0.15), clamp(wy * 0.85, 0.0, 1.0)) * cShadow;
             if (patchN > 0.62) gCol *= 1.14;
             if (patchN < 0.38) gCol *= 0.85;
             if (blade > 0.92) gCol += vec3(0.06, 0.09, 0.03);
@@ -254,6 +255,17 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                 float bd = length(bp * vec2(0.75, 1.25)) + (vnoise(bp * 0.7 + bf) - 0.5) * 1.2;
                 if (bd < 4.4) col = mix(vec3(0.24, 0.22, 0.24), vec3(0.64, 0.56, 0.46), smoothstep(0.0, 3.0, bp.y));
             }
+
+            // Clustered colorful meadow wildflowers (poppies, lilies, chamomile) across both banks
+            float flH = hash12(floor(pix / 3.0) + 5.7);
+            if (flH > 0.991 && sand < 0.2) {
+                col = flH > 0.996 ? vec3(0.94, 0.26, 0.24) : (flH > 0.993 ? vec3(0.98, 0.84, 0.28) : vec3(1.06, 1.02, 0.90));
+            }
+
+            // Small stacked stone marker cairn on right grassy bank
+            vec2 cairnP = floor(vec2(grid.x * 0.78, 56.0));
+            if (length((pix - cairnP) * vec2(0.8, 1.3)) < 3.4) col = vec3(0.46, 0.40, 0.36);
+            if (length((pix - (cairnP + vec2(0.0, 2.8))) * vec2(0.9, 1.3)) < 2.2) col = vec3(0.58, 0.50, 0.42);
         }
     }
 
@@ -289,7 +301,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         col = vec3(0.40, 0.25, 0.16);
     }
 
-    // 5) Graceful White Dove Descending Inside the Golden Beam Overhead
+    // 5) Graceful White Dove Descending Inside the Golden Beam + Soft Descending Sparkles
     vec2 dovePos = floor(vec2(grid.x * 0.492, grid.y * 0.66 + sin(iTime * 1.8) * 2.8));
     vec2 dp = pix - dovePos;
     float dFlap = sin(iTime * 6.2);
@@ -302,11 +314,79 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         (abs(dp.x) > 1.0 && abs(dp.x) <= 5.5 && abs(dp.y - abs(dp.x - 0.8) * (0.35 + 0.52 * dFlap)) < 0.95)) {
         col = vec3(1.34, 1.30, 1.12);
     }
+    for (int s = 0; s < 10; ++s) {
+        float fs = float(s);
+        float sLife = mod(iTime * 0.24 + fs * 0.11, 1.0);
+        vec2 sp = floor(vec2(grid.x * 0.492 + sin(iTime * 1.5 + fs * 2.1) * 8.0, grid.y * 0.82 - sLife * 52.0));
+        if (length(pix - sp) < 0.7) col += vec3(1.28, 1.12, 0.64) * sin(sLife * PI) * 0.82;
+    }
 
-    // 6) Woven Basket & Folded Linen Cloth Resting on Left Beach Stone
-    vec2 bskP = floor(vec2(grid.x * 0.21, 34.0));
+    // 5b) People & Witnesses Watching Along Both Jordan Riverbanks
+    // Left Sandy Bank: 4 standing disciples/witnesses
+    for (int w = 0; w < 4; ++w) {
+        float fw = float(w);
+        vec2 wf = floor(vec2(grid.x * (0.23 + fw * 0.038), 64.0 + mod(fw, 2.0) * 6.0));
+        vec2 wp = pix - wf;
+        float nod = sin(iTime * 1.4 + fw * 1.9) * 0.25;
+        vec3 wCol = w == 0 ? vec3(0.28, 0.36, 0.56) : (w == 1 ? vec3(0.58, 0.26, 0.22) : (w == 2 ? vec3(0.66, 0.46, 0.26) : vec3(0.32, 0.44, 0.28)));
+        if (abs(wp.x) <= 2.3 && wp.y >= 0.0 && wp.y <= 8.5) col = wCol;
+        if (length(wp - vec2(0.2, 10.0 + nod)) <= 1.6) col = vec3(0.76, 0.56, 0.42);
+        if (w == 0 && abs(wp.x - 2.8) < 0.6 && wp.y >= 0.0 && wp.y <= 12.5) col = vec3(0.26, 0.16, 0.10); // wooden staff
+    }
+    // Right Bank: 3 followers (including one kneeling near the water's edge) + distant pilgrim on trail
+    for (int w = 0; w < 3; ++w) {
+        float fw = float(w);
+        vec2 wf = floor(vec2(grid.x * (0.69 + fw * 0.038), 62.0 + fw * 4.0));
+        vec2 wp = pix - wf;
+        float hFig = (w == 0) ? 5.8 : 8.5;
+        vec3 wCol = w == 0 ? vec3(0.64, 0.44, 0.24) : (w == 1 ? vec3(0.26, 0.34, 0.52) : vec3(0.56, 0.24, 0.24));
+        if (abs(wp.x) <= (w == 0 ? 2.8 : 2.3) && wp.y >= 0.0 && wp.y <= hFig) col = wCol;
+        if (length(wp - vec2(-0.3, hFig + 1.5)) <= 1.6) col = vec3(0.76, 0.56, 0.42);
+    }
+
+    // 6) Small Moored Wooden Skiff, Basket, Folded Cloth & Clay Amphoras on Left Shore
+    // Gently bobbing moored river boat tied to a wooden stake
+    vec2 skiffC = floor(vec2(grid.x * 0.295, 36.0 + sin(iTime * 1.9) * 0.6));
+    vec2 spB = pix - skiffC;
+    if (abs(spB.x) <= 7.5 && spB.y >= -1.8 && spB.y <= 1.6) {
+        float kB = (spB.x * spB.x) * 0.025;
+        if (spB.y >= -1.8 + kB) col = spB.y > 0.4 ? vec3(0.46, 0.28, 0.16) : vec3(0.24, 0.14, 0.09);
+    }
+    vec2 stakeP = floor(vec2(grid.x * 0.255, 38.0));
+    if (abs(pix.x - stakeP.x) < 0.8 && pix.y >= stakeP.y - 2.0 && pix.y <= stakeP.y + 4.5) col = vec3(0.26, 0.15, 0.09);
+    if (sdSegment(pix, stakeP + vec2(0.0, 2.5), skiffC + vec2(-6.5, 0.8)) <= 0.5) col = vec3(0.68, 0.58, 0.42);
+
+    // Woven basket, folded linen cloth & clay water amphora on left beach
+    vec2 bskP = floor(vec2(grid.x * 0.20, 32.0));
     if (length((pix - bskP) * vec2(0.8, 1.2)) < 3.0) col = vec3(0.62, 0.44, 0.24);
     if (length((pix - (bskP + vec2(4.6, -1.0))) * vec2(0.68, 1.4)) < 2.6) col = vec3(0.94, 0.88, 0.78);
+    vec2 ampP = floor(vec2(grid.x * 0.17, 30.0));
+    if (length((pix - ampP) * vec2(1.15, 0.72)) < 2.8) col = vec3(0.56, 0.28, 0.18);
+
+    // Tiny glistening fish occasionally leaping in the foreground river + splash ring
+    float fPhase = mod(iTime * 0.48, 1.0);
+    vec2 fBase = floor(vec2(grid.x * 0.56, 26.0));
+    if (fPhase < 0.24) {
+        float fk = fPhase / 0.24;
+        vec2 fP = floor(fBase + vec2(fk * 7.5, sin(fk * PI) * 4.5));
+        if (length(pix - fP) < 0.85) col = vec3(1.16, 1.12, 0.96);
+    } else if (fPhase < 0.52) {
+        float rk = (fPhase - 0.24) / 0.28;
+        float rD = length((pix - (fBase + vec2(7.5, 0.0))) * vec2(0.55, 1.65));
+        if (abs(rD - rk * 5.0) < 0.65) col = mix(col, vec3(1.06, 1.02, 0.88), (1.0 - rk) * 0.65);
+    }
+
+    // 3 colorful dragonflies/butterflies darting playfully over the lily pads & reeds
+    for (int df = 0; df < 3; ++df) {
+        float f = float(df);
+        float dx = grid.x * (0.34 + f * 0.14) + sin(iTime * (1.2 + f * 0.3) + f * 2.5) * 14.0;
+        float dy = 16.0 + f * 8.0 + cos(iTime * (2.0 + f * 0.4) + f) * 5.0;
+        vec2 bp = pix - floor(vec2(dx, dy));
+        float wW = abs(sin(iTime * 12.0 + f * 2.0)) > 0.35 ? 1.5 : 0.7;
+        if (abs(bp.x) <= wW && abs(bp.y) <= 0.8) {
+            col = df == 0 ? vec3(0.54, 0.92, 1.12) : (df == 1 ? vec3(1.12, 0.88, 0.28) : vec3(0.98, 0.58, 0.76));
+        }
+    }
 
     // 7) Floating Foreground Lily Pads & Pink Water Blossoms
     for (int l = 0; l < 6; ++l) {
