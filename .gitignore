@@ -1,0 +1,15 @@
+# Build outputs
+render_shader
+__pycache__/
+*.py[cod]
+*.ppm
+
+# AUR / makepkg artifacts
+pkg/
+src/
+*.pkg.tar.*
+
+# Editor / OS
+.DS_Store
+*.swp
+*~

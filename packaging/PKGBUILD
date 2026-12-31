@@ -1,0 +1,44 @@
+# Maintainer: TuNombre <tu-email@ejemplo.com>
+pkgname=pixelscape-git
+pkgver=1.0.0.r0.g0000000
+pkgrel=1
+pkgdesc="Pixel-art retro gallery & manager for lightweight GLSL live wallpapers on KDE Plasma"
+arch=('x86_64' 'aarch64')
+url="https://github.com/TU_USUARIO/pixelscape"
+license=('MIT')
+depends=(
+    'python'
+    'python-gobject'
+    'gtk4'
+    'libadwaita'
+    'mesa'
+    'ffmpeg'
+)
+makedepends=(
+    'git'
+    'gcc'
+)
+optdepends=(
+    'ttf-gohufont-nerd: Retro pixel-art UI typography (GohuFont)'
+    'qt6-tools: qdbus6 support for 1-click wallpaper apply on KDE Plasma 6'
+)
+provides=('pixelscape')
+conflicts=('pixelscape')
+source=("git+${url}.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/pixelscape"
+    git describe --long --tags --abbrev=7 2>/dev/null | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g' || \
+        printf "1.0.0.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+build() {
+    cd "$srcdir/pixelscape"
+    make
+}
+
+package() {
+    cd "$srcdir/pixelscape"
+    make PREFIX=/usr DESTDIR="$pkgdir" install
+}

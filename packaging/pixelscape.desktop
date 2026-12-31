@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Pixelscape
+GenericName=Pixel-Art Shader Wallpaper Manager
+Comment=Galería y gestor pixel-art de fondos GLSL animados para KDE Plasma
+Exec=pixelscape
+Icon=preferences-desktop-wallpaper
+Terminal=false
+Categories=Graphics;Utility;DesktopSettings;
+Keywords=shader;wallpaper;pixelart;kde;plasma;glsl;
+StartupWMClass=io.github.pixelscape.app

@@ -1,0 +1,325 @@
+{
+  "activeId": "moonlit-lighthouse-sea",
+  "shaders": [
+    {
+      "id": "sakura-shrine-pond",
+      "name": "Santuario Japonés (Sakura)",
+      "description": "Pagoda de 3 niveles, puerta torii y Monte Fuji reflejados en estanque koi bajo cerezos en flor, linternas de piedra, pétalos cayendo y zorro kitsune.",
+      "file": "library/sakura-shrine-pond.frag",
+      "thumbnail": "thumbnails/sakura-shrine-pond.png",
+      "fps": 24,
+      "speed": 0.8,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "sakura",
+        "japan"
+      ]
+    },
+    {
+      "id": "snowy-train-station",
+      "name": "Estación de Tren en la Nieve",
+      "description": "Pueblo invernal bajo cielo estrellado con estación de reloj iluminada, tren expreso llegando con su foco cálido, faroles, cabaña humeante, nieve en 3 capas y muñeco de nieve.",
+      "file": "library/snowy-train-station.frag",
+      "thumbnail": "thumbnails/snowy-train-station.png",
+      "fps": 24,
+      "speed": 0.8,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "winter",
+        "train"
+      ]
+    },
+    {
+      "id": "bioluminescent-forest",
+      "name": "Bosque Encantado Bioluminiscente",
+      "description": "Árboles gigantes con rayos de luna filtrándose, hongos luminosos cian y violeta bañando el musgo, cascada al estanque, puente de piedra antiguo y ciervo espiritual.",
+      "file": "library/bioluminescent-forest.frag",
+      "thumbnail": "thumbnails/bioluminescent-forest.png",
+      "fps": 24,
+      "speed": 0.8,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "forest",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "medieval-sunset-harbor",
+      "name": "Puerto Medieval al Atardecer",
+      "description": "Casitas con tejados rojos escalonadas en la colina, castillo en la cima, carabela entrando al puerto dorado, faroles encendiéndose y dragón lejano.",
+      "file": "library/medieval-sunset-harbor.frag",
+      "thumbnail": "thumbnails/medieval-sunset-harbor.png",
+      "fps": 24,
+      "speed": 0.8,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "medieval",
+        "harbor"
+      ]
+    },
+    {
+      "id": "atlantis-coral-reef",
+      "name": "Arrecife Submarino (Atlántida)",
+      "description": "Rayos de sol perforando el agua turquesa, columnas sumergidas con runas cian, algas y corales vibrantes, banco de peces, burbujas y mantarraya gigante.",
+      "file": "library/atlantis-coral-reef.frag",
+      "thumbnail": "thumbnails/atlantis-coral-reef.png",
+      "fps": 24,
+      "speed": 0.85,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "underwater",
+        "atlantis"
+      ]
+    },
+    {
+      "id": "starlit-desert-oasis",
+      "name": "Oasis en el Desierto (Noche Estrellada)",
+      "description": "Dunas esculpidas bajo la luna creciente, 3 pirámides 3D, caravana de camellos, laguna espejada, palmeras datileras, tiendas beduinas, fogata y alfombra mágica.",
+      "file": "library/starlit-desert-oasis.frag",
+      "thumbnail": "thumbnails/starlit-desert-oasis.png",
+      "fps": 24,
+      "speed": 0.8,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "desert",
+        "oasis"
+      ]
+    },
+    {
+      "id": "floating-sky-island-ghibli",
+      "name": "Isla Flotante en las Nubes (Ghibli)",
+      "description": "Isla flotante sobre un mar de nubes doradas al atardecer con árbol gigante, ruinas con cristal cian, casita con humo, cascada al vacío, dirigibles y biplano rojo.",
+      "file": "library/floating-sky-island-ghibli.frag",
+      "thumbnail": "thumbnails/floating-sky-island-ghibli.png",
+      "fps": 24,
+      "speed": 0.8,
+      "mouse": true,
+      "tags": [
+        "pixelart",
+        "ghibli",
+        "sky-island"
+      ],
+      "favorite": false
+    },
+    {
+      "id": "volcanic-island-eruption",
+      "name": "Isla Volcánica en Erupción Nocturna",
+      "description": "Volcán activo con ríos de magma cayendo al mar, columna de ceniza con relámpagos volcánicos, bombas de lava, brasas, barco explorador, palmeras y fénix.",
+      "file": "library/volcanic-island-eruption.frag",
+      "thumbnail": "thumbnails/volcanic-island-eruption.png",
+      "fps": 24,
+      "speed": 0.85,
+      "mouse": true,
+      "tags": [
+        "pixelart",
+        "volcano",
+        "ocean"
+      ],
+      "favorite": false
+    },
+    {
+      "id": "milky-way-mountains",
+      "name": "Vía Láctea en las Montañas",
+      "description": "Vía Láctea diagonal en pixel art sobre 5 capas de montañas alpinas, nubes azul-orquídea, campo estelar denso y estrellas fugaces.",
+      "file": "library/milky-way-mountains.frag",
+      "thumbnail": "thumbnails/milky-way-mountains.png",
+      "fps": 24,
+      "speed": 0.75,
+      "mouse": true,
+      "tags": [
+        "pixelart",
+        "milkyway",
+        "mountains"
+      ],
+      "favorite": false
+    },
+    {
+      "id": "aurora-pine-lake",
+      "name": "Aurora Boreal en Bosque de Pinos",
+      "description": "Cortinas de aurora verde esmeralda, cian y violeta reflejadas sobre un lago nocturno, pinos, cabaña encendida y nieve cayendo lento.",
+      "file": "library/aurora-pine-lake.frag",
+      "thumbnail": "thumbnails/aurora-pine-lake.png",
+      "fps": 24,
+      "speed": 0.75,
+      "mouse": true,
+      "tags": [
+        "pixelart",
+        "aurora",
+        "nordic"
+      ],
+      "favorite": false
+    },
+    {
+      "id": "cyberpunk-rain-tokyo",
+      "name": "Lluvia Cyberpunk / Tokio Nocturno",
+      "description": "Horizonte de rascacielos pixel art con ventanas iluminadas, letreros neón parpadeantes, reflectores en el cielo y lluvia diagonal sobre bahía.",
+      "file": "library/cyberpunk-rain-tokyo.frag",
+      "thumbnail": "thumbnails/cyberpunk-rain-tokyo.png",
+      "fps": 24,
+      "speed": 0.85,
+      "mouse": true,
+      "tags": [
+        "pixelart",
+        "cyberpunk",
+        "rain"
+      ],
+      "favorite": false
+    },
+    {
+      "id": "moonlit-lighthouse-sea",
+      "name": "Faro en el Mar bajo Luna Llena",
+      "description": "Luna llena con cráteres pixelados, reflejo plateado en el océano, acantilado con faro a rayas, casita del farero y haz dorado giratorio.",
+      "file": "library/moonlit-lighthouse-sea.frag",
+      "thumbnail": "thumbnails/moonlit-lighthouse-sea.png",
+      "fps": 24,
+      "speed": 0.8,
+      "mouse": true,
+      "tags": [
+        "pixelart",
+        "ocean",
+        "lighthouse"
+      ],
+      "favorite": false
+    },
+    {
+      "id": "gargantua-blackhole-pixel",
+      "name": "Agujero Negro Gargantúa (Pixel Art)",
+      "description": "Agujero negro estilo Interstellar en pixel art con disco de acreción dorado-ámbar, lente gravitacional, corrimiento Doppler y estrellas curvadas.",
+      "file": "library/gargantua-blackhole-pixel.frag",
+      "thumbnail": "thumbnails/gargantua-blackhole-pixel.png",
+      "fps": 24,
+      "speed": 0.75,
+      "mouse": true,
+      "tags": [
+        "pixelart",
+        "space",
+        "blackhole"
+      ],
+      "favorite": false
+    },
+    {
+      "id": "synthwave-beach-sunset",
+      "name": "Atardecer Synthwave en la Playa",
+      "description": "Sol retro rayado sobre océano brillante, palmeras tropicales meciéndose con la brisa, nubes pastel y estrellas emergiendo en el cenit.",
+      "file": "library/synthwave-beach-sunset.frag",
+      "thumbnail": "thumbnails/synthwave-beach-sunset.png",
+      "fps": 24,
+      "speed": 0.8,
+      "mouse": true,
+      "tags": [
+        "pixelart",
+        "synthwave",
+        "beach"
+      ],
+      "favorite": false
+    },
+    {
+      "id": "stardew-firefly-meadow",
+      "name": "Pradera Nocturna Stardew (Luciérnagas)",
+      "description": "Colinas crepusculares 16-bit con bosque de pinos, molino girando despacio, cerca de madera, luna creciente y luciérnagas doradas flotando.",
+      "file": "library/stardew-firefly-meadow.frag",
+      "thumbnail": "thumbnails/stardew-firefly-meadow.png",
+      "fps": 20,
+      "speed": 0.75,
+      "mouse": true,
+      "tags": [
+        "pixelart",
+        "stardew",
+        "fireflies"
+      ],
+      "favorite": false
+    },
+    {
+      "id": "mountain-lightning-storm",
+      "name": "Tormenta Eléctrica sobre Montañas",
+      "description": "Nubes de tormenta en azul petróleo y violeta, picos alpinos en capas, lluvia diagonal y relámpagos ramificados iluminando la cordillera.",
+      "file": "library/mountain-lightning-storm.frag",
+      "thumbnail": "thumbnails/mountain-lightning-storm.png",
+      "fps": 24,
+      "speed": 0.85,
+      "mouse": true,
+      "tags": [
+        "pixelart",
+        "storm",
+        "mountains"
+      ],
+      "favorite": false
+    },
+    {
+      "id": "pillars-of-creation-pixel",
+      "name": "Pilares de la Creación (Nebulosa)",
+      "description": "Tres columnas gigantes de polvo cósmico retroiluminadas en oro y ámbar sobre gas turquesa-magenta y estrellas Hubble en cruz.",
+      "file": "library/pillars-of-creation-pixel.frag",
+      "thumbnail": "thumbnails/pillars-of-creation-pixel.png",
+      "fps": 20,
+      "speed": 0.65,
+      "mouse": true,
+      "tags": [
+        "pixelart",
+        "nebula",
+        "space"
+      ],
+      "favorite": false
+    },
+    {
+      "id": "stardew-galaxy",
+      "name": "Stardew Galaxy (Detallada)",
+      "description": "Galaxia espiral 16-bit estilo Stardew Valley de 4 brazos con luna creciente, planeta pastel con anillos, luna ámbar y estrellas de 4 puntas.",
+      "file": "library/stardew-galaxy.frag",
+      "thumbnail": "thumbnails/stardew-galaxy.png",
+      "fps": 20,
+      "speed": 0.55,
+      "mouse": true,
+      "tags": [
+        "pixelart",
+        "stardew",
+        "galaxy"
+      ],
+      "favorite": false
+    },
+    {
+      "id": "galaxy-spirals-pixel",
+      "name": "Galaxy Spirals Retro Pixel",
+      "description": "Galaxia espiral pixel art con dithering ordenado Bayer 4x4, paleta magenta-cobalto y venas de polvo cósmico.",
+      "file": "library/galaxy-spirals-pixel.frag",
+      "thumbnail": "thumbnails/galaxy-spirals-pixel.png",
+      "fps": 24,
+      "speed": 0.65,
+      "mouse": true,
+      "tags": [
+        "pixelart",
+        "bayer",
+        "galaxy"
+      ],
+      "favorite": false
+    },
+    {
+      "id": "galaxy-spirals-hd",
+      "name": "Galaxy Spirals HD (3D Analítica)",
+      "description": "Galaxia espiral suave de alto detalle estilo Hubble sin raymarching (ultraligera), con filamentos oscuros de polvo y cúmulos estelares.",
+      "file": "library/galaxy-spirals-hd.frag",
+      "thumbnail": "thumbnails/galaxy-spirals-hd.png",
+      "fps": 30,
+      "speed": 0.7,
+      "mouse": true,
+      "tags": [
+        "hd",
+        "hubble",
+        "galaxy"
+      ],
+      "favorite": false
+    }
+  ]
+}
