@@ -363,7 +363,11 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         col += vec3(0.48, 0.40, 0.82) * exp(-length(pix - vec2(grid.x * 0.86, grid.y * 0.72)) / 48.0) * flashR * 0.26;
     }
 
-    // 2) Two Parallax Layers of Puffy Backlit Storm Clouds
+    // 2) Two Parallax Layers of Puffy Backlit Storm Clouds + gentle breathing eclipse haze
+    float darkCycle = 0.5 + 0.5 * sin(iTime * 0.22);
+    float haze = exp(-length((pix - eclipsePos) * vec2(0.45, 0.90)) / 78.0);
+    col = mix(col, vec3(0.06, 0.04, 0.11), haze * darkCycle * 0.18);
+
     float wrapW = grid.x + 180.0;
     vec2 fc1 = vec2(mod(grid.x * 0.14 + iTime * 1.1, wrapW) - 90.0, grid.y * 0.82);
     vec2 fc2 = vec2(mod(grid.x * 0.78 + iTime * 0.9, wrapW) - 90.0, grid.y * 0.78);
@@ -425,13 +429,22 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (pix.y > fh - 1.6) fhCol = mix(fhCol, vec3(0.78, 0.36, 0.22), 0.56);
         col = fhCol;
     }
-    // Two tiny distant shepherd campfires twinkling on the left ridge
+    // Two tiny distant shepherd campfires twinkling on the left ridge + grazing sheep flock
     for (int f = 0; f < 2; ++f) {
         float cx = grid.x * (f == 0 ? 0.11 : 0.21);
         vec2 campP = floor(vec2(cx, farHillH(cx + mx * 4.0, grid.y) - 6.0));
         float cf = 0.78 + 0.22 * sin(iTime * (6.2 + float(f) * 2.1));
         if (length(pix - campP) < 0.9) col = vec3(1.26, 0.78, 0.28) * cf;
         col += vec3(1.00, 0.48, 0.14) * exp(-length(pix - campP) / 5.5) * 0.24 * cf;
+        if (f == 0) {
+            // Tiny cream pixel flock of sheep beside left campfire
+            for (int sh = 0; sh < 4; ++sh) {
+                float sf = float(sh);
+                float sx = cx + 6.0 + sf * 3.8 + sin(iTime * 0.35 + sf * 1.9) * 0.9;
+                float sy = farHillH(sx + mx * 4.0, grid.y) - 6.0;
+                if (length((pix - floor(vec2(sx, sy))) * vec2(0.75, 1.25)) < 1.1) col = vec3(0.82, 0.74, 0.66);
+            }
+        }
     }
 
     // Arched Roman aqueduct leading from left toward Jerusalem
@@ -504,6 +517,17 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (length(pix - beaconP) < 1.3) col = vec3(1.34, 0.88, 0.32) * bFlk;
     col += vec3(1.10, 0.56, 0.18) * exp(-length(pix - beaconP) / 8.0) * 0.30 * bFlk;
 
+    // Bright guiding star with delicate cross-flare over Jerusalem's central dome
+    vec2 jStar = floor(vec2(cityL + (cityR - cityL) * 0.56, cityBase + 46.0));
+    float jsTw = 0.82 + 0.18 * sin(iTime * 1.9);
+    float jsD = length(pix - jStar);
+    if (jsD < 1.2) col = vec3(1.36, 1.28, 0.96) * jsTw;
+    if ((abs(pix.x - jStar.x) < 0.6 && abs(pix.y - jStar.y) <= 4.5) ||
+        (abs(pix.y - jStar.y) < 0.6 && abs(pix.x - jStar.x) <= 4.5)) {
+        col += vec3(1.18, 1.06, 0.72) * (1.0 - jsD / 5.0) * 0.65 * jsTw;
+    }
+    col += vec3(1.14, 0.96, 0.62) * exp(-jsD / 7.5) * 0.28 * jsTw;
+
     // Gentle drifting valley mist layer behind midground ridge
     float mistY = horizonY - 8.0 + sin(pix.x * 0.04 + iTime * 0.25) * 3.0;
     float mist = exp(-abs(pix.y - mistY) / 9.0) * vnoise(vec2(pix.x * 0.03 - iTime * 0.18, 2.7));
@@ -522,6 +546,15 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (drawCypress(pix, floor(vec2(fx, fy)), 14.0 + hash11(float(i)) * 7.0, iTime) > 0.5) {
             col = vec3(0.06, 0.04, 0.09);
         }
+    }
+    // Small dark ravens circling around the left cypress grove (contrast to the white dove)
+    for (int r = 0; r < 3; ++r) {
+        float rf = float(r);
+        float rx = grid.x * 0.11 + cos(iTime * 0.85 + rf * 2.1) * (11.0 + rf * 3.0);
+        float ry = midHillH(grid.x * 0.11 + mx * 6.0, grid.y) + 18.0 + sin(iTime * 1.15 + rf * 2.1) * 4.5;
+        vec2 rp = pix - floor(vec2(rx, ry));
+        float rFlap = sin(iTime * 7.2 + rf * 1.9) > 0.0 ? 0.55 : -0.35;
+        if (abs(rp.x) <= 1.8 && abs(rp.y - abs(rp.x) * rFlap) < 0.6) col = vec3(0.05, 0.035, 0.07);
     }
     // Olive trees on left & right midground slopes
     for (int i = 0; i < 3; ++i) {
@@ -649,6 +682,44 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             }
         }
 
+        // Long soft diagonal shadows cast by the three crosses across the hill crest
+        for (int s = 0; s < 3; ++s) {
+            float sx = s == 0 ? cCenterBase.x : (s == 1 ? cLeftBase.x : cRightBase.x);
+            float shLen = s == 0 ? 32.0 : 22.0;
+            float shY = calvaryH(grid, sx);
+            vec2 sA = vec2(sx, shY - 1.0);
+            vec2 sB = vec2(sx + shLen, shY - 11.0);
+            vec2 sBar = mix(sA, sB, 0.68);
+            float dSh = min(sdSegment(pix, sA, sB), sdSegment(pix, sBar + vec2(-5.0, 2.5), sBar + vec2(5.0, -2.5)));
+            if (dSh < 2.2) hillCol *= 0.66;
+        }
+
+        // Subtle vertical rock fissure below central cross with faint warm inner gleam & tremor cycle
+        float tremor = pow(max(0.0, sin(iTime * 0.32)), 12.0);
+        vec2 crTop = floor(vec2(grid.x * 0.52, calvaryH(grid, grid.x * 0.52) - 8.0));
+        vec2 crBot = crTop + vec2(2.0, -18.0);
+        float crD = abs((pix.x - mix(crTop.x, crBot.x, clamp((crTop.y - pix.y) / 18.0, 0.0, 1.0))) - sin(pix.y * 0.9) * 1.1);
+        if (pix.y <= crTop.y && pix.y >= crBot.y && crD < 0.95) {
+            hillCol = mix(vec3(0.02, 0.015, 0.03), vec3(0.55, 0.28, 0.14), 0.22 + 0.55 * tremor);
+        }
+
+        // Rock-cut garden tomb carved into the far-right lower slope with rolled circular stone
+        vec2 tombC = floor(vec2(grid.x * 0.80, calvaryH(grid, grid.x * 0.80) - 10.0));
+        vec2 tp = pix - tombC;
+        if (length((tp - vec2(0.0, 0.5)) * vec2(0.82, 0.92)) < 5.6 && tp.y > -4.5) {
+            hillCol = vec3(0.18, 0.11, 0.13);
+            if (tp.y > 4.0) hillCol += vec3(0.18, 0.11, 0.09);
+        }
+        if ((abs(tp.x) <= 2.6 && tp.y >= -4.2 && tp.y <= 0.2) || (length(tp - vec2(0.0, 0.2)) <= 2.6 && tp.y >= 0.0)) {
+            hillCol = vec3(0.025, 0.02, 0.045);
+        }
+        // Circular rolled stone resting beside tomb doorway
+        vec2 stoneC = tombC + vec2(5.4, -1.5);
+        float stD = length(pix - stoneC);
+        if (stD <= 3.0) {
+            hillCol = stD > 2.2 ? vec3(0.24, 0.16, 0.15) : vec3(0.13, 0.08, 0.10);
+        }
+
         // Warm rim-light along top crest from golden horizon break
         float rimW = smoothstep(ch - 3.5, ch, pix.y);
         float centerRim = exp(-abs(pix.x - grid.x * 0.50) / 110.0);
@@ -720,6 +791,14 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     }
     if (drawMourner(pix, s2Foot, 15.0, 0.2, 0.0, iTime) > 0.5) col = vec3(0.055, 0.035, 0.06);
 
+    // Roman Centurion bronze helmet & breastplate glint synced with light shaft pulse
+    if (length(pix - (s1Foot + vec2(0.8, 12.6))) < 0.75) {
+        col += vec3(1.30, 0.98, 0.48) * (0.45 + 0.55 * shaftPulse);
+    }
+    if (length(pix - (s1Foot + vec2(1.0, 8.6))) < 0.75) {
+        col += vec3(1.18, 0.84, 0.36) * (0.35 + 0.50 * shaftPulse);
+    }
+
     // Distant standing Roman guard below right cross for balance
     vec2 s3Foot = floor(vec2(grid.x * 0.695, calvaryH(grid, grid.x * 0.695) - 1.0));
     if (drawMourner(pix, s3Foot, 14.5, -0.2, 0.0, iTime) > 0.5) col = vec3(0.055, 0.036, 0.062);
@@ -787,19 +866,45 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
     }
 
-    // 8) Foreground Framing Swaying Olive Branches (Bottom-Left & Bottom-Right Corners)
+    // Small Roman guard tent on lower-left slope with gently rippling flap & entrance lantern
+    vec2 tentC = floor(vec2(grid.x * 0.135, calvaryH(grid, grid.x * 0.135) - 2.0));
+    vec2 tentLantern = tentC + vec2(0.0, 2.0);
+    float tlFlk = 0.86 + 0.14 * sin(iTime * 5.9 + 0.6);
+    vec2 tp2 = pix - tentC;
+    if (tp2.y >= 0.0 && tp2.y <= 9.0 && abs(tp2.x) <= (9.0 - tp2.y) * 1.15) {
+        col = vec3(0.32, 0.075, 0.095);
+        float flapW = sin(iTime * 3.1) * 0.7;
+        if (tp2.y <= 5.0 && abs(tp2.x - flapW * (1.0 - tp2.y / 5.0)) <= 2.2) {
+            col = vec3(0.04, 0.028, 0.045);
+        }
+        if (abs(tp2.y - (9.0 - abs(tp2.x) / 1.15)) < 1.1) col += vec3(0.24, 0.12, 0.08);
+    }
+    if (length(pix - tentLantern) < 1.0) col = vec3(1.28, 0.86, 0.32) * tlFlk;
+    col += vec3(1.08, 0.58, 0.18) * exp(-length(pix - tentLantern) / 11.0) * 0.34 * tlFlk;
+
+    // 8) Foreground Framing Swaying Olive Branches, Thorny Briars & Desert Wildflowers
     float brSway = sin(iTime * 1.5) * 1.1;
-    if (pix.x < 28.0 && pix.y < 18.0) {
+    if (pix.x < 34.0 && pix.y < 20.0) {
         float dBranch = sdSegment(pix, vec2(-2.0, 2.0), vec2(20.0 + brSway, 11.0));
         if (dBranch < 1.2) col = vec3(0.04, 0.025, 0.05);
+        // Fine thorny briar twig arching inward
+        float dThorn = sdSegment(pix, vec2(4.0, 0.0), vec2(27.0 + brSway * 1.2, 7.5));
+        if (dThorn < 0.65) col = vec3(0.05, 0.032, 0.05);
         if (length(pix - vec2(12.0 + brSway * 0.5, 9.0)) < 3.0 ||
             length(pix - vec2(19.0 + brSway, 11.5)) < 3.4) col = vec3(0.045, 0.03, 0.055);
+        // Tiny dusty-gold wildflower pixel sprigs
+        if (length(pix - vec2(16.0 + brSway * 0.6, 5.2)) < 0.8 ||
+            length(pix - vec2(24.0 + brSway, 6.2)) < 0.8) col = vec3(0.78, 0.56, 0.28);
     }
-    if (pix.x > grid.x - 28.0 && pix.y < 18.0) {
+    if (pix.x > grid.x - 34.0 && pix.y < 20.0) {
         float dBranch = sdSegment(pix, vec2(grid.x + 2.0, 2.0), vec2(grid.x - 20.0 + brSway, 10.5));
         if (dBranch < 1.2) col = vec3(0.04, 0.025, 0.05);
+        float dThornR = sdSegment(pix, vec2(grid.x - 4.0, 0.0), vec2(grid.x - 28.0 + brSway * 1.1, 7.0));
+        if (dThornR < 0.65) col = vec3(0.05, 0.032, 0.05);
         if (length(pix - vec2(grid.x - 13.0 + brSway * 0.5, 8.5)) < 3.2 ||
             length(pix - vec2(grid.x - 20.0 + brSway, 11.0)) < 3.0) col = vec3(0.045, 0.03, 0.055);
+        if (length(pix - vec2(grid.x - 18.0 + brSway * 0.7, 5.5)) < 0.8 ||
+            length(pix - vec2(grid.x - 26.0 + brSway, 6.8)) < 0.8) col = vec3(0.78, 0.56, 0.28);
     }
 
     // Gentle low wind-blown dust wisps skimming across the hillside slope
