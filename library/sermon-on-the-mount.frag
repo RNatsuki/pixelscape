@@ -122,22 +122,70 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             if (abs(bp.x) <= 2.2 && abs(bp.y - abs(bp.x) * flap) < 0.65) col = vec3(1.14, 1.08, 0.96);
         }
     } else {
-        // 2) Shimmering Sea of Galilee (Perspective Horizontal Scanline Ripples + Jumping Fish!)
+        // 2) Rich Shimmering Sea of Galilee (Reflections, Multi-Band Sun Path, Scanline Glints)
         float wy = (seaY - pix.y) / max(1.0, seaY);
-        vec3 seaCol = mix(vec3(0.34, 0.52, 0.74), vec3(0.14, 0.28, 0.50), wy);
         float row = floor(pix.y);
-        float ripple = sin(row * 1.7 + iTime * 2.4 + hash11(row) * 10.0) * 0.5 + 0.5;
-        float sunTrack = exp(-abs(pix.x - sunPos.x) / (10.0 + wy * 26.0));
-        if (ripple > 0.52) seaCol = mix(seaCol, vec3(1.12, 0.90, 0.52), sunTrack * 0.78);
+        float swayX = sin(row * 0.9 + iTime * 1.9) * 1.6;
+        vec3 seaCol = mix(vec3(0.38, 0.56, 0.78), vec3(0.13, 0.27, 0.48), wy);
+
+        // Soft mirrored reflection of the distant Golan Heights near the horizon line
+        float refH = (12.0 + 9.0 * sin((pix.x + swayX) * 0.025 + 0.6) + 4.5 * sin((pix.x + swayX) * 0.07)) * 0.55;
+        if (seaY - pix.y < refH) {
+            seaCol = mix(seaCol, vec3(0.42, 0.40, 0.54), 0.36 * (1.0 - (seaY - pix.y) / max(1.0, refH)));
+        }
+
+        // Crisp distant shoreline mist/foam right along the lake horizon edge
+        if (seaY - pix.y < 1.6) seaCol = mix(seaCol, vec3(0.88, 0.84, 0.74), 0.35);
+
+        // Multi-band perspective horizontal ripple lines
+        float ripple1 = sin(row * 1.7 + iTime * 2.4 + hash11(row) * 10.0) * 0.5 + 0.5;
+        float ripple2 = sin(row * 2.9 - iTime * 1.8 + pix.x * 0.09) * 0.5 + 0.5;
+        float sunTrack = exp(-abs(pix.x - sunPos.x) / (10.0 + wy * 30.0));
+        float sunCore = exp(-abs(pix.x - sunPos.x) / (4.5 + wy * 12.0));
+
+        // Soft cyan-white sparkling wave crests across the open lake
+        if (ripple1 > 0.72 && ripple2 > 0.58) {
+            seaCol = mix(seaCol, vec3(0.76, 0.88, 0.96), 0.30 * (1.0 - wy * 0.3));
+        }
+        // Subtle peach-gold dawn shimmer flanking the sun path
+        if (ripple1 > 0.48) {
+            seaCol = mix(seaCol, vec3(1.06, 0.80, 0.48), sunTrack * 0.62);
+        }
+        // Bright shimmering cream-gold reflection core directly under the rising sun
+        if (ripple2 > 0.44 && sunCore > 0.25) {
+            seaCol = mix(seaCol, vec3(1.24, 1.12, 0.72), sunCore * 0.78);
+        }
+
+        // Gentle fine pixel glints twinkling across calm patches
+        float glint = hash12(floor(vec2(pix.x / 3.0, row)));
+        if (glint > 0.986) {
+            float tw = 0.5 + 0.5 * sin(iTime * 4.5 + glint * 50.0);
+            seaCol += vec3(0.96, 0.92, 0.72) * tw * 0.36;
+        }
         col = seaCol;
     }
 
-    // Tiny glistening fish occasionally leaping in a quick arc out of the shimmering lake
+    // Two tiny swimming water birds / grebes resting calmly with faint V-wake ripples
+    for (int g = 0; g < 2; ++g) {
+        float fg = float(g);
+        float gx = mod(grid.x * (g == 0 ? 0.52 : 0.88) + iTime * (g == 0 ? 1.1 : -0.9), grid.x + 20.0) - 10.0;
+        float gy = seaY - (g == 0 ? 16.0 : 12.0) + sin(iTime * 2.2 + fg) * 0.4;
+        vec2 gp = pix - floor(vec2(gx, gy));
+        if (abs(gp.x) <= 1.4 && abs(gp.y) < 0.7) col = vec3(0.24, 0.20, 0.22);
+        if (abs(gp.x) > 1.4 && abs(gp.x) <= 4.2 && abs(gp.y + 0.6) < 0.5) col = mix(col, vec3(0.92, 0.90, 0.82), 0.45);
+    }
+
+    // Tiny glistening fish occasionally leaping in a quick arc + splash ripple ring
     float fishPhase = mod(iTime * 0.55, 1.0);
+    vec2 fishBase = floor(vec2(grid.x * 0.41, seaY - 12.0));
     if (fishPhase < 0.24) {
         float fk = fishPhase / 0.24;
-        vec2 fP = floor(vec2(grid.x * 0.41 + fk * 9.0, seaY - 12.0 + sin(fk * PI) * 5.0));
+        vec2 fP = floor(fishBase + vec2(fk * 9.0, sin(fk * PI) * 5.0));
         if (length(pix - fP) < 0.85) col = vec3(1.18, 1.14, 0.96);
+    } else if (fishPhase < 0.52) {
+        float rk = (fishPhase - 0.24) / 0.28;
+        float rD = length((pix - (fishBase + vec2(9.0, 0.0))) * vec2(0.55, 1.65));
+        if (abs(rD - rk * 5.5) < 0.65) col = mix(col, vec3(1.06, 1.02, 0.88), (1.0 - rk) * 0.65);
     }
 
     // Three detailed Galilean wooden fishing boats (curved planked hulls, masts, lateen sails & wake)
