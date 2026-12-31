@@ -5,13 +5,17 @@ PREFIX   ?= /usr
 DESTDIR  ?=
 
 BIN := render_shader
+X11_BIN := pixelscape-x11
 
 .PHONY: all clean install render-thumbs
 
-all: $(BIN)
+all: $(BIN) $(X11_BIN)
 
 $(BIN): render_shader.cpp
 	$(CXX) $(CXXFLAGS) -o $@ $< $(LDFLAGS)
+
+$(X11_BIN): native/pixelscape_x11.cpp
+	$(CXX) $(CXXFLAGS) -o $@ $< -lX11 -lGL
 
 render-thumbs: $(BIN)
 	@mkdir -p thumbnails
@@ -23,9 +27,10 @@ render-thumbs: $(BIN)
 	done
 	@echo "All thumbnails rendered."
 
-install: $(BIN)
+install: $(BIN) $(X11_BIN)
 	install -Dm755 pixelscape.py "$(DESTDIR)$(PREFIX)/lib/pixelscape/pixelscape.py"
 	install -Dm755 $(BIN) "$(DESTDIR)$(PREFIX)/lib/pixelscape/$(BIN)"
+	install -Dm755 $(X11_BIN) "$(DESTDIR)$(PREFIX)/lib/pixelscape/$(X11_BIN)"
 	install -dm755 "$(DESTDIR)$(PREFIX)/bin"
 	ln -sf "$(PREFIX)/lib/pixelscape/pixelscape.py" "$(DESTDIR)$(PREFIX)/bin/pixelscape"
 	install -Dm644 vault.json "$(DESTDIR)$(PREFIX)/share/pixelscape/vault.json"
@@ -37,4 +42,4 @@ install: $(BIN)
 	install -Dm644 LICENSE "$(DESTDIR)$(PREFIX)/share/licenses/pixelscape/LICENSE"
 
 clean:
-	rm -f $(BIN)
+	rm -f $(BIN) $(X11_BIN)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixelscape — Pixel-Art Shader Wallpaper Gallery & Manager for KDE Plasma."""
+"""Pixelscape — Pixel-Art Shader Wallpaper Gallery & Manager (Linux & Windows)."""
 
 from __future__ import annotations
 
@@ -8,8 +8,11 @@ import os
 import random
 import re
 import shutil
+import signal
 import subprocess
+import sys
 import threading
+import time
 import unicodedata
 from pathlib import Path
 
@@ -26,11 +29,18 @@ USER_DATA_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share
 if (APP_DIR / "vault.json").is_file() and os.access(APP_DIR, os.W_OK):
     VAULT_DIR = APP_DIR
     RENDER_BIN = APP_DIR / "render_shader"
+    X11_BIN = APP_DIR / "pixelscape-x11"
 else:
     VAULT_DIR = USER_DATA_DIR
     RENDER_BIN = Path("/usr/lib/pixelscape/render_shader")
     if not RENDER_BIN.is_file():
         RENDER_BIN = APP_DIR / "render_shader"
+    X11_BIN = Path("/usr/lib/pixelscape/pixelscape-x11")
+    if not X11_BIN.is_file():
+        X11_BIN = APP_DIR / "pixelscape-x11"
+
+X11_PID_FILE = USER_DATA_DIR / "pixelscape_x11.pid"
+ACTIVE_WALLPAPER_PNG = USER_DATA_DIR / "active_wallpaper.png"
 
 VAULT_JSON = VAULT_DIR / "vault.json"
 LIB_DIR = VAULT_DIR / "library"
@@ -221,6 +231,180 @@ for (let i = 0; i < list.length; ++i) {{
     if res.returncode != 0:
         return False, (res.stderr or res.stdout or "Error al aplicar en Plasma").strip()
     return True, ""
+
+
+def stop_x11_wallpaper() -> None:
+    if not X11_PID_FILE.is_file():
+        return
+    try:
+        pid = int(X11_PID_FILE.read_text(encoding="utf-8").strip())
+        os.kill(pid, signal.SIGTERM)
+        for _ in range(10):
+            time.sleep(0.05)
+            try:
+                os.kill(pid, 0)
+            except OSError:
+                break
+    except Exception:
+        pass
+    try:
+        X11_PID_FILE.unlink(missing_ok=True)
+    except Exception:
+        pass
+
+
+def apply_shader_to_x11(item: dict) -> tuple[bool, str]:
+    if not X11_BIN.is_file():
+        return False, "No se encontró el binario nativo pixelscape-x11 (ejecuta 'make')."
+    if not os.environ.get("DISPLAY"):
+        return False, "No hay sesión gráfica X11 (DISPLAY no definido)."
+
+    frag_src = VAULT_DIR / item["file"]
+    if not frag_src.is_file():
+        return False, f"No se encontró el archivo {item['file']}."
+
+    stop_x11_wallpaper()
+    USER_DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+    fps = str(int(item.get("fps", 24)))
+    speed = str(float(item.get("speed", 0.75)))
+    mouse = "1" if item.get("mouse", True) else "0"
+
+    proc = subprocess.Popen(
+        [str(X11_BIN), str(frag_src), "--fps", fps, "--speed", speed, "--mouse", mouse],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        start_new_session=True,
+    )
+    time.sleep(0.18)
+    if proc.poll() is not None:
+        err = (proc.stderr.read().decode("utf-8", errors="ignore") if proc.stderr else "").strip()
+        return False, err or "pixelscape-x11 terminó inesperadamente."
+    X11_PID_FILE.write_text(str(proc.pid), encoding="utf-8")
+    return True, ""
+
+
+def apply_shader_static_fallback(item: dict, desktop: str) -> tuple[bool, str, str]:
+    """Render a crisp 1920x1080 still and apply it via the active Linux desktop's native setter."""
+    frag_src = VAULT_DIR / item["file"]
+    if not frag_src.is_file():
+        return False, "", f"No se encontró {item['file']}."
+    if not RENDER_BIN.is_file():
+        return False, "", "No se encontró render_shader."
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return False, "", "Se requiere ffmpeg para renderizar el fondo estático."
+
+    USER_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    ppm_tmp = USER_DATA_DIR / "active_wallpaper.ppm"
+    env = os.environ.copy()
+    env.setdefault("EGL_PLATFORM", "surfaceless")
+    res = subprocess.run(
+        [str(RENDER_BIN), str(frag_src), str(ppm_tmp), "1920", "1080"],
+        capture_output=True, text=True, timeout=30, env=env,
+    )
+    if res.returncode != 0:
+        env["LIBGL_ALWAYS_SOFTWARE"] = "1"
+        res = subprocess.run(
+            [str(RENDER_BIN), str(frag_src), str(ppm_tmp), "1920", "1080"],
+            capture_output=True, text=True, timeout=30, env=env,
+        )
+        if res.returncode != 0:
+            return False, "", (res.stderr or "Error al renderizar shader.").strip()
+
+    ff = subprocess.run(
+        [ffmpeg, "-y", "-loglevel", "error", "-i", str(ppm_tmp), str(ACTIVE_WALLPAPER_PNG)],
+        capture_output=True, text=True, timeout=20,
+    )
+    try:
+        ppm_tmp.unlink(missing_ok=True)
+    except Exception:
+        pass
+    if ff.returncode != 0:
+        return False, "", (ff.stderr or "Error al convertir fondo con ffmpeg.").strip()
+
+    uri = ACTIVE_WALLPAPER_PNG.as_uri()
+    img = str(ACTIVE_WALLPAPER_PNG)
+
+    if ("kde" in desktop or "plasma" in desktop) and shutil.which("plasma-apply-wallpaperimage"):
+        r = subprocess.run(["plasma-apply-wallpaperimage", img], capture_output=True, text=True, timeout=10)
+        if r.returncode == 0:
+            return True, "KDE Plasma (Imagen)", ""
+
+    if shutil.which("swww"):
+        r = subprocess.run(["swww", "img", img], capture_output=True, text=True, timeout=10)
+        if r.returncode == 0:
+            return True, "Wayland (swww)", ""
+
+    if shutil.which("swaybg"):
+        subprocess.Popen(["swaybg", "-i", img, "-m", "fill"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return True, "Wayland (swaybg)", ""
+
+    if shutil.which("gsettings"):
+        if "cinnamon" in desktop:
+            subprocess.run(["gsettings", "set", "org.cinnamon.desktop.background", "picture-uri", uri], check=False)
+            return True, "Cinnamon", ""
+        if "mate" in desktop:
+            subprocess.run(["gsettings", "set", "org.mate.background", "picture-filename", img], check=False)
+            return True, "MATE", ""
+        subprocess.run(["gsettings", "set", "org.gnome.desktop.background", "picture-uri", uri], check=False)
+        subprocess.run(["gsettings", "set", "org.gnome.desktop.background", "picture-uri-dark", uri], check=False)
+        return True, "GNOME", ""
+
+    if shutil.which("xfconf-query"):
+        q = subprocess.run(["xfconf-query", "-c", "xfce4-desktop", "-l"], capture_output=True, text=True)
+        for line in q.stdout.splitlines():
+            if line.endswith("/last-image"):
+                subprocess.run(["xfconf-query", "-c", "xfce4-desktop", "-p", line.strip(), "-s", img], check=False)
+        return True, "XFCE", ""
+
+    if shutil.which("feh"):
+        r = subprocess.run(["feh", "--bg-fill", img], capture_output=True, text=True, timeout=10)
+        if r.returncode == 0:
+            return True, "X11 (feh)", ""
+
+    return False, "", f"No se encontró backend de fondo para '{desktop or 'desconocido'}'."
+
+
+def apply_shader_to_desktop(item: dict) -> tuple[bool, str, str]:
+    """Apply an animated shader (or static fallback on restricted Wayland) to any Linux/Windows desktop."""
+    if sys.platform == "win32":
+        for cand in [APP_DIR / "pixelscape-wallpaper.exe", APP_DIR / "native" / "pixelscape-wallpaper.exe"]:
+            if cand.is_file():
+                frag_src = VAULT_DIR / item["file"]
+                subprocess.Popen([str(cand), str(frag_src)], start_new_session=True)
+                return True, "Windows OpenGL", ""
+        return False, "", "No se encontró pixelscape-wallpaper.exe."
+
+    desktop = (os.environ.get("XDG_CURRENT_DESKTOP", "") + " " + os.environ.get("DESKTOP_SESSION", "")).lower()
+    session_type = os.environ.get("XDG_SESSION_TYPE", "").lower()
+
+    # 1) KDE Plasma native Shader Wallpaper plugin
+    if ("kde" in desktop or "plasma" in desktop) and SHADER_WP_UI.is_dir() and (shutil.which("qdbus6") or shutil.which("qdbus")):
+        ok, err = apply_shader_to_plasma(item)
+        if ok:
+            stop_x11_wallpaper()
+            return True, "KDE Plasma", ""
+
+    # 2) Native animated OpenGL live wallpaper for ANY X11 desktop (XFCE, Cinnamon, MATE, i3, Openbox, GNOME X11, KDE X11...)
+    if (session_type == "x11" or (os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"))) and X11_BIN.is_file():
+        ok, err = apply_shader_to_x11(item)
+        if ok:
+            return True, "X11 OpenGL en vivo", ""
+
+    # 3) Wayland compositors without KDE Plasma plugin (GNOME Wayland, Sway, Hyprland, etc.)
+    ok, label, err = apply_shader_static_fallback(item, desktop)
+    if ok:
+        return True, label, ""
+
+    # Final fallback: try X11 host if DISPLAY is available (e.g. XWayland)
+    if os.environ.get("DISPLAY") and X11_BIN.is_file():
+        ok, err2 = apply_shader_to_x11(item)
+        if ok:
+            return True, "XWayland OpenGL", ""
+        return False, "", err2
+
+    return False, "", err
 
 
 def capture_active_plasma_shader() -> tuple[str, str] | None:
@@ -557,7 +741,7 @@ class ShaderVaultWindow(Adw.ApplicationWindow):
         title_box.set_valign(Gtk.Align.CENTER)
         t_lbl = Gtk.Label(label="[ PIXELSCAPE // 16-BIT ]")
         t_lbl.add_css_class("app-title")
-        s_lbl = Gtk.Label(label="KDE PLASMA SHADER WALLPAPER MANAGER")
+        s_lbl = Gtk.Label(label="MULTI-DESKTOP PIXEL-ART SHADER WALLPAPER MANAGER")
         s_lbl.add_css_class("app-subtitle")
         title_box.append(t_lbl)
         title_box.append(s_lbl)
@@ -1100,12 +1284,12 @@ class ShaderVaultWindow(Adw.ApplicationWindow):
         if not item:
             return
         self.set_status(f"APLICANDO «{item['name']}» AL ESCRITORIO...", True)
-        ok, err = apply_shader_to_plasma(item)
+        ok, backend, err = apply_shader_to_desktop(item)
         if ok:
             self.vault["activeId"] = item["id"]
             save_vault(self.vault)
             self.refresh_list(select_id=item["id"])
-            self.set_status(f"¡«{item['name']}» APLICADO EN TU ESCRITORIO KDE!", True)
+            self.set_status(f"¡«{item['name']}» APLICADO EN {backend.upper()}!", True)
         else:
             self.set_status(f"ERROR AL APLICAR: {err}", False)
 
