@@ -122,7 +122,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             if (abs(bp.x) <= 2.2 && abs(bp.y - abs(bp.x) * flap) < 0.65) col = vec3(1.14, 1.08, 0.96);
         }
     } else {
-        // 2) Shimmering Sea of Galilee (Perspective Horizontal Scanline Ripples)
+        // 2) Shimmering Sea of Galilee (Perspective Horizontal Scanline Ripples + Jumping Fish!)
         float wy = (seaY - pix.y) / max(1.0, seaY);
         vec3 seaCol = mix(vec3(0.34, 0.52, 0.74), vec3(0.14, 0.28, 0.50), wy);
         float row = floor(pix.y);
@@ -132,25 +132,116 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         col = seaCol;
     }
 
-    // Tiny wooden fishing boats with white sails drifting on the Sea of Galilee
-    for (int i = 0; i < 2; ++i) {
-        float bx = mod(grid.x * (i == 0 ? 0.18 : 0.76) + iTime * (i == 0 ? 2.4 : -1.8), grid.x + 30.0) - 15.0;
-        float by = seaY - (i == 0 ? 5.0 : 9.0);
+    // Tiny glistening fish occasionally leaping in a quick arc out of the shimmering lake
+    float fishPhase = mod(iTime * 0.55, 1.0);
+    if (fishPhase < 0.24) {
+        float fk = fishPhase / 0.24;
+        vec2 fP = floor(vec2(grid.x * 0.41 + fk * 9.0, seaY - 12.0 + sin(fk * PI) * 5.0));
+        if (length(pix - fP) < 0.85) col = vec3(1.18, 1.14, 0.96);
+    }
+
+    // Three detailed Galilean wooden fishing boats (curved planked hulls, masts, lateen sails & wake)
+    for (int i = 0; i < 3; ++i) {
+        float fi = float(i);
+        float bob = sin(iTime * (1.8 + fi * 0.35) + fi * 2.4) * 0.65;
+        float bx = i == 0 ? grid.x * 0.23 + sin(iTime * 0.28) * 5.0 :
+                  (i == 1 ? mod(grid.x * 0.78 - iTime * 1.9, grid.x + 40.0) - 20.0 :
+                            grid.x * 0.67 + sin(iTime * 0.22 + 1.3) * 4.0);
+        float by = seaY - (i == 0 ? 11.0 : (i == 1 ? 7.0 : 14.0)) + bob;
         vec2 bp = pix - floor(vec2(bx, by));
-        if (abs(bp.x) <= 4.0 && bp.y >= -1.0 && bp.y <= 1.0) col = vec3(0.28, 0.16, 0.10);
-        if (bp.x >= 0.0 && bp.x <= 3.5 && bp.y >= 1.5 && bp.y <= 7.5 && bp.x <= (8.0 - bp.y) * 0.7) {
-            col = vec3(0.98, 0.92, 0.80);
+        float bScale = i == 1 ? 0.85 : 1.05;
+        vec2 sp = bp / bScale;
+
+        // Soft wake foam & dark hull reflection on water right beneath boat
+        if (abs(sp.x) <= 8.5 && sp.y >= -3.5 && sp.y <= -1.2) {
+            col = mix(col, vec3(0.24, 0.36, 0.50), 0.45);
+        }
+        if (i == 1 && sp.x > 6.5 && sp.x < 14.0 && abs(sp.y + 0.8) < 0.7 && sin(pix.x * 0.9 + iTime * 4.0) > 0.0) {
+            col = mix(col, vec3(0.95, 0.92, 0.82), 0.55);
+        }
+
+        // Curved wooden planked Galilean hull (keel + sunlit cedar gunwale)
+        if (abs(sp.x) <= 8.2 && sp.y >= -1.2 && sp.y <= 1.8) {
+            float hullCurve = (sp.x * sp.x) * 0.025;
+            if (sp.y >= -1.2 + hullCurve && sp.y <= 1.8) {
+                col = sp.y > 0.6 ? vec3(0.46, 0.28, 0.16) : vec3(0.24, 0.13, 0.09);
+            }
+        }
+        // Wooden mast & yardarm
+        if (abs(sp.x) < 0.65 && sp.y >= 1.5 && sp.y <= 11.5) col = vec3(0.26, 0.15, 0.09);
+        // Billowing cream-white triangular lateen sail catching sunrise light
+        if (sp.y >= 3.2 && sp.y <= 11.0) {
+            float sailCurve = sin((sp.y - 3.2) / 7.8 * PI) * 1.1;
+            float maxX = (11.2 - sp.y) * 0.78 + sailCurve;
+            if (sp.x >= 0.4 && sp.x <= maxX) {
+                col = sp.x > maxX - 1.4 ? vec3(1.10, 0.98, 0.76) : vec3(0.94, 0.86, 0.72);
+            }
+        }
+
+        // Tiny fishermen inside Boat 0 throwing & hauling an animated fishing net!
+        if (i == 0) {
+            // Two seated/standing fishermen silhouettes
+            if (length(sp - vec2(-3.5, 4.4)) < 1.2 || abs(sp.x + 3.5) <= 1.1 && sp.y >= 1.8 && sp.y <= 3.6) col = vec3(0.32, 0.22, 0.18);
+            if (length(sp - vec2(4.2, 4.8)) < 1.2 || abs(sp.x - 4.2) <= 1.1 && sp.y >= 1.8 && sp.y <= 4.0) col = vec3(0.24, 0.30, 0.44);
+
+            // Animated cast-and-haul fishing net arcing off the right bow into the water
+            float netPhase = mod(iTime * 0.32, 1.0);
+            float castAmt = sin(netPhase * PI);
+            vec2 netOrigin = floor(vec2(bx, by)) + vec2(4.8, 3.8);
+            vec2 netDrop = netOrigin + vec2(5.0 + castAmt * 9.5, -5.5);
+            float dNetTop = sdSegment(pix, netOrigin, netDrop);
+            // Fan-shaped woven net mesh descending into the lake
+            if (pix.x >= netOrigin.x + 1.0 && pix.x <= netDrop.x + 2.5 && pix.y <= netOrigin.y + 1.0 && pix.y >= netDrop.y - 2.0) {
+                float uN = (pix.x - netOrigin.x) / max(1.0, netDrop.x - netOrigin.x);
+                float arcY = mix(netOrigin.y, netDrop.y, uN) + sin(uN * PI) * (3.8 * castAmt);
+                if (pix.y <= arcY + 0.6 && pix.y >= netDrop.y - 1.5) {
+                    if (mod(floor(pix.x + pix.y), 2.0) < 0.8 || dNetTop < 0.65) {
+                        col = mix(col, vec3(0.86, 0.78, 0.62), 0.78);
+                    }
+                }
+            }
+            // Soft splash ripples where the net enters the water
+            float splD = length((pix - netDrop) * vec2(0.55, 1.6));
+            if (castAmt > 0.25 && abs(splD - (2.0 + sin(iTime * 6.0) * 1.2)) < 0.8) {
+                col = mix(col, vec3(1.12, 1.08, 0.94), 0.75 * castAmt);
+            }
+        }
+        // Boat 2: peaceful fisherman with trailing line & floating bobber
+        if (i == 2) {
+            if (length(sp - vec2(-3.8, 4.4)) < 1.2 || abs(sp.x + 3.8) <= 1.1 && sp.y >= 1.8 && sp.y <= 3.6) col = vec3(0.46, 0.26, 0.20);
+            vec2 rodTip = floor(vec2(bx, by)) + vec2(-9.5, 5.2);
+            if (sdSegment(pix, floor(vec2(bx, by)) + vec2(-4.2, 3.6), rodTip) <= 0.55) col = vec3(0.28, 0.18, 0.10);
+            vec2 bobP = rodTip + vec2(-1.0, -6.5 + sin(iTime * 3.6) * 0.6);
+            if (abs(pix.x - rodTip.x) < 0.5 && pix.y <= rodTip.y && pix.y >= bobP.y) col = mix(col, vec3(0.95, 0.92, 0.84), 0.5);
+            if (length(pix - bobP) < 0.9) col = vec3(0.96, 0.28, 0.22);
         }
     }
 
-    // Distant whitewashed Galilee hillside village with terracotta roofs on left slope
+    // Distant whitewashed Galilee hillside village (Capernaum) with pier, moored boat & chimney smoke
     float vL = floor(grid.x * 0.04);
     float vBase = seaY - 2.0;
+    // Wooden harbor pier stretching onto the lake
+    if (pix.x >= vL + 26.0 && pix.x <= vL + 42.0 && abs(pix.y - (vBase - 1.5)) < 1.0) col = vec3(0.32, 0.20, 0.12);
+    for (int p = 0; p < 3; ++p) {
+        if (abs(pix.x - (vL + 29.0 + float(p) * 5.0)) < 0.7 && pix.y >= vBase - 4.5 && pix.y <= vBase - 1.5) col = vec3(0.22, 0.14, 0.09);
+    }
     if (pix.x >= vL && pix.x <= vL + 28.0 && pix.y >= vBase && pix.y <= vBase + 12.0) {
         float lx = mod(pix.x - vL, 9.0);
         float rh = vBase + 5.5 + hash11(floor((pix.x - vL) / 9.0)) * 3.0;
-        if (lx < 7.0 && pix.y <= rh) col = vec3(0.84, 0.76, 0.64);
+        if (lx < 7.0 && pix.y <= rh) {
+            col = vec3(0.84, 0.76, 0.64);
+            if (lx > 2.5 && lx < 4.5 && pix.y > vBase + 1.5 && pix.y < vBase + 3.5) {
+                col = vec3(1.18, 0.82, 0.36) * (0.8 + 0.2 * sin(iTime * 4.2 + pix.x));
+            }
+        }
         else if (lx < 7.5 && pix.y > rh && pix.y <= rh + 1.8) col = vec3(0.68, 0.30, 0.22);
+    }
+    // Gentle curling hearth smoke above Capernaum
+    for (int s = 0; s < 4; ++s) {
+        float sf = float(s);
+        float sLife = mod(iTime * 0.22 + sf * 0.25, 1.0);
+        vec2 smP = floor(vec2(vL + 13.0 + sLife * 10.0 + sin(iTime * 1.4 + sf) * 1.6, vBase + 10.0 + sLife * 12.0));
+        if (length(pix - smP) < 1.2 + sLife * 1.6) col = mix(col, vec3(0.95, 0.88, 0.82), (1.0 - sLife) * 0.35);
     }
 
     // 3) Lush Foreground Mount of Beatitudes Hillside
@@ -166,6 +257,23 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         vec3 gCol = mix(gTop, gMid, smoothstep(0.0, 0.45, depth));
         gCol = mix(gCol, gBot, smoothstep(0.42, 1.0, depth)) * cShadow;
         if (tex > 0.60) gCol *= 1.14;
+        // Winding dusty limestone footpath climbing up the left slope toward the multitude
+        float pathU = clamp(pix.y / max(1.0, mh), 0.0, 1.0);
+        float pathX = grid.x * (0.14 + 0.26 * pow(pathU, 0.92)) + sin(pix.y * 0.10) * 6.0;
+        float pd = abs(pix.x - pathX);
+        float pHW = mix(8.0, 3.6, pathU);
+        if (pd < pHW && pix.y < mh - 6.0) {
+            gCol = mix(gCol, vec3(0.56, 0.44, 0.30), smoothstep(pHW, pHW * 0.35, pd) * 0.78);
+        }
+
+        // Woven wicker bread/fish baskets & clay amphora near the foreground of the multitude
+        vec2 bsk1 = floor(vec2(grid.x * 0.42, mountH(grid, grid.x * 0.42) - 18.0));
+        vec2 bsk2 = floor(vec2(grid.x * 0.455, mountH(grid, grid.x * 0.455) - 19.0));
+        if (length((pix - bsk1) * vec2(0.8, 1.2)) < 2.6) gCol = vec3(0.64, 0.46, 0.24);
+        if (length((pix - bsk2) * vec2(0.85, 1.15)) < 2.4) gCol = vec3(0.58, 0.40, 0.22);
+        vec2 amp = floor(vec2(grid.x * 0.56, mountH(grid, grid.x * 0.56) - 17.5));
+        if (length((pix - amp) * vec2(1.15, 0.85)) < 2.2) gCol = vec3(0.62, 0.32, 0.20);
+
         // Golden sunrise rim along upper crest
         gCol += vec3(0.56, 0.44, 0.16) * smoothstep(mh - 3.0, mh, pix.y) * 0.62;
         col = gCol;
@@ -244,6 +352,27 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         if (abs(fp.x - sw) < 0.6 && fp.y >= 0.0 && fp.y <= 2.5) col = vec3(0.16, 0.30, 0.14);
         if (length(fp - vec2(sw, 3.0)) < 1.1) {
             col = mod(ff, 2.0) < 0.5 ? vec3(0.92, 0.24, 0.22) : vec3(0.98, 0.84, 0.28);
+        }
+    }
+
+    // Animated drifting olive leaves detaching softly from the right gnarled olive tree
+    for (int lf = 0; lf < 6; ++lf) {
+        float fl = float(lf);
+        float lLife = mod(iTime * (0.22 + hash11(fl * 4.7) * 0.18) + fl * 0.17, 1.0);
+        float lx = grid.x * (0.83 + hash11(fl * 2.1) * 0.08) - lLife * 30.0 + sin(iTime * 2.8 + fl * 2.0) * 3.0;
+        float ly = mountH(grid, grid.x * 0.87) + 32.0 - lLife * 40.0;
+        if (length(pix - floor(vec2(lx, ly))) < 0.85) col = vec3(0.42, 0.54, 0.26);
+    }
+
+    // 3 tiny colorful flapping butterflies hovering over the poppies & lilies
+    for (int bf = 0; bf < 3; ++bf) {
+        float f = float(bf);
+        float bx = grid.x * (0.24 + f * 0.26) + sin(iTime * (0.8 + f * 0.2) + f * 3.1) * 14.0;
+        float by = 16.0 + f * 7.0 + cos(iTime * (1.7 + f * 0.3) + f) * 5.0;
+        vec2 bp = pix - floor(vec2(bx, by));
+        float wingW = abs(sin(iTime * 11.0 + f * 2.0)) > 0.35 ? 1.5 : 0.7;
+        if (abs(bp.x) <= wingW && abs(bp.y) <= 0.85) {
+            col = bf == 0 ? vec3(1.12, 0.88, 0.28) : (bf == 1 ? vec3(0.96, 0.58, 0.72) : vec3(0.68, 0.86, 1.12));
         }
     }
 
