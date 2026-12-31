@@ -38,6 +38,7 @@ Cada escena se edita como una pila de capas ordenadas que el generador compila a
 
 ## Otras mejoras futuras
 
+- [ ] **Micro-framework GLSL reutilizable (`lib/` + `src/` + `tools/build_shaders.py`):** librería compartida de funciones pixel-art (`core.glsl`, `sky.glsl`, `nature.glsl`, `people.glsl`) con preprocesador ligero (`// @include`) integrado al `Makefile` para generar los `.frag` finales en `library/` compatibles con KDE, Windows y Shadertoy sin repetir código.
 - [ ] **Soporte para más escritorios Linux:** integración nativa fuera de KDE Plasma (Hyprland, Sway, GNOME, XFCE).
 - [ ] **Validación automática de PRs:** comprobación de compilación GLSL ES 3.0 y generación de vista previa en GitHub Actions para cada nuevo shader enviado por la comunidad.
 - [ ] **Colección comunitaria:** paquete/galería descargable con nuevos paisajes hechos por colaboradores.
