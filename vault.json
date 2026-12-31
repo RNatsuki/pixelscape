@@ -1,6 +1,38 @@
 {
-  "activeId": "moonlit-lighthouse-sea",
+  "activeId": "golgotha-crucifixion",
   "shaders": [
+    {
+      "id": "the-last-supper",
+      "name": "La Última Cena (El Cenáculo)",
+      "description": "Interior del Cenáculo con 3 ventanales arqueados hacia el anochecer de Judea, techo artesonado, candelabros de bronce, tapices carmesí, cáliz dorado, panes, Jesús centrado con halo y los 12 apóstoles.",
+      "file": "library/the-last-supper.frag",
+      "thumbnail": "thumbnails/the-last-supper.png",
+      "fps": 24,
+      "speed": 0.75,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "sacred",
+        "supper"
+      ]
+    },
+    {
+      "id": "sermon-on-the-mount",
+      "name": "El Sermón de la Montaña",
+      "description": "Amanecer dorado sobre el Mar de Galilea con rayos de sol, barcas con velas blancas, olivo antiguo, amapolas y lirios, Jesús enseñando desde la roca, multitud escuchando y palomas blancas.",
+      "file": "library/sermon-on-the-mount.frag",
+      "thumbnail": "thumbnails/sermon-on-the-mount.png",
+      "fps": 24,
+      "speed": 0.8,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "sacred",
+        "galilee"
+      ]
+    },
     {
       "id": "golgotha-crucifixion",
       "name": "Monte Gólgota (La Crucifixión)",
