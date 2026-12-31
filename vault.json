@@ -1,6 +1,22 @@
 {
-  "activeId": "golgotha-crucifixion",
+  "activeId": "sermon-on-the-mount",
   "shaders": [
+    {
+      "id": "jesus-walking-on-water",
+      "name": "Jesús Caminando sobre el Agua",
+      "description": "Tormenta nocturna en el Mar de Galilea con nubes oscuras y relámpagos, lluvia diagonal, barca de madera balanceándose con farol en proa, Pedro saliendo al agua y Jesús caminando sobre el mar en calma.",
+      "file": "library/jesus-walking-on-water.frag",
+      "thumbnail": "thumbnails/jesus-walking-on-water.png",
+      "fps": 24,
+      "speed": 0.85,
+      "mouse": true,
+      "favorite": false,
+      "tags": [
+        "pixelart",
+        "sacred",
+        "storm"
+      ]
+    },
     {
       "id": "the-empty-tomb",
       "name": "La Resurrección (La Tumba Vacía)",
