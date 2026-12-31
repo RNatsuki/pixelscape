@@ -828,6 +828,7 @@ vec3 renderForegroundWheatAndMoths(vec2 pix, vec2 grid, float horizonY, vec3 col
 vec3 renderTraveler(
     vec2 pix,
     vec2 basePos,
+    float scale,
     vec3 tunicCol,
     vec3 cloakCol,
     float stridePhase,
@@ -835,11 +836,11 @@ vec3 renderTraveler(
     bool isJesus,
     vec3 col
 ) {
-    float bob = abs(sin(iTime * 2.4 + stridePhase)) * 0.55;
-    vec2 p = pix - (basePos + vec2(0.0, bob));
+    float bob = abs(sin(iTime * 2.4 + stridePhase)) * 0.55 * scale;
+    vec2 p = (pix - (basePos + vec2(0.0, bob))) / max(0.22, scale);
 
     // Soft ground shadow stretched rightward from the setting sun
-    vec2 shP = pix - (basePos + vec2(6.0, 0.0));
+    vec2 shP = p - vec2(6.0, 0.0);
     if (sdEllipse(shP, vec2(8.5, 2.2)) < 0.0) {
         col *= 0.68;
     }
@@ -973,27 +974,33 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     col = renderSheepFlockAndEveningMist(pix, grid, horizonY, col);
     col = renderForegroundWheatAndMoths(pix, grid, horizonY, col);
 
-    // 4) THE THREE FIGURES WALKING TOGETHER TOWARD EMMAUS
-    float walkY = 48.0;
-    float walkCenterX = getRoadCenterX(walkY, grid, horizonY);
-    // Left disciple (Cleopas) with walking staff
-    col = renderTraveler(
-        pix, floor(vec2(walkCenterX - 11.0, walkY + 2.0)),
-        vec3(0.46, 0.26, 0.20), vec3(0.36, 0.24, 0.18),
-        0.0, true, false, col
-    );
-    // Jesus in the center-right
-    col = renderTraveler(
-        pix, floor(vec2(walkCenterX + 1.0, walkY + 3.0)),
-        vec3(0.94, 0.88, 0.76), vec3(0.76, 0.68, 0.58),
-        1.2, false, true, col
-    );
-    // Right disciple
-    col = renderTraveler(
-        pix, floor(vec2(walkCenterX + 12.0, walkY)),
-        vec3(0.24, 0.30, 0.44), vec3(0.48, 0.38, 0.24),
-        2.4, false, false, col
-    );
+    // 4) THE THREE FIGURES WALKING TOGETHER TOWARD EMMAUS (Continuous Perspective Loop)
+    float walkProgress = fract(iTime * 0.032 + 0.30);
+    if (walkProgress < 0.97) {
+        float walkY = mix(6.0, horizonY + 0.5, pow(walkProgress, 0.82));
+        float walkScale = mix(1.18, 0.26, pow(walkProgress, 0.85));
+        float walkCenterX = getRoadCenterX(min(walkY, horizonY), grid, horizonY);
+        float spread = 11.5 * walkScale;
+
+        // Left disciple (Cleopas) with walking staff
+        col = renderTraveler(
+            pix, floor(vec2(walkCenterX - spread, walkY + 2.0 * walkScale)), walkScale,
+            vec3(0.46, 0.26, 0.20), vec3(0.36, 0.24, 0.18),
+            0.0, true, false, col
+        );
+        // Jesus in the center-right
+        col = renderTraveler(
+            pix, floor(vec2(walkCenterX + 1.0 * walkScale, walkY + 3.0 * walkScale)), walkScale,
+            vec3(0.94, 0.88, 0.76), vec3(0.76, 0.68, 0.58),
+            1.2, false, true, col
+        );
+        // Right disciple
+        col = renderTraveler(
+            pix, floor(vec2(walkCenterX + spread, walkY)), walkScale,
+            vec3(0.24, 0.30, 0.44), vec3(0.48, 0.38, 0.24),
+            2.4, false, false, col
+        );
+    }
 
     // 5) SUNSET DUST MOTES & FIREFLIES
     col = renderEveningMotesAndFireflies(pix, grid, horizonY, col);
